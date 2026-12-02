@@ -736,3 +736,10 @@ main, .footer { transition: opacity .2s ease; }
   @keyframes sheet-in { from { transform: translateY(100%); } }
   @keyframes sheet-out { to { transform: translateY(100%); } }
 }
+
+/* Kyrgyz labels are longer: tighten the desktop menu so it stays on one line */
+html[lang="ky"] .header:not(.is-compact) .nav { gap: 16px; }
+html[lang="ky"] .header:not(.is-compact) .nav > a,
+html[lang="ky"] .header:not(.is-compact) .nav__trigger { font-size: .8125rem; }
+html[lang="ky"] .header:not(.is-compact) .header__bar { gap: 20px; }
+html[lang="ky"] .header:not(.is-compact) .header__end { gap: 12px; }
