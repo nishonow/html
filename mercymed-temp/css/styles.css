@@ -121,12 +121,12 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   transition: border-color .3s var(--ease);
 }
 .header.is-scrolled { border-bottom-color: rgba(0, 0, 0, .08); }
-.header__bar { display: flex; align-items: center; gap: 32px; height: var(--header-h); }
-.logo { display: inline-flex; align-items: center; gap: 10px; color: #636466; text-decoration: none; }
+.header__bar { display: flex; align-items: center; gap: 24px; height: var(--header-h); }
+.logo { display: inline-flex; flex-shrink: 0; align-items: center; gap: 10px; color: #636466; text-decoration: none; }
 .logo:hover { text-decoration: none; }
 /* Oswald Bold outlines with the cross in the R, as in the official logo */
 .wordmark { display: block; width: auto; height: 18px; }
-.nav { display: flex; align-items: center; flex-shrink: 0; gap: 28px; margin-left: auto; }
+.nav { display: flex; align-items: center; flex-shrink: 0; gap: 22px; margin-left: auto; }
 .nav > a, .nav__trigger { position: relative; padding: 6px 0; font-size: var(--t-small); color: var(--text-2); white-space: nowrap; transition: color .25s var(--ease); }
 .nav > a::after {
   content: "";
