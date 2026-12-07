@@ -57,7 +57,7 @@ const I18N = {
     team_new: "Новый профиль",
 
     booking_title: "Запись через WhatsApp",
-    booking_text: "Заполните четыре поля и нажмите кнопку. Откроется WhatsApp с готовым сообщением — администратор ответит и подберёт удобное время.",
+    booking_text: "Заполните четыре обязательных поля и нажмите кнопку. Откроется WhatsApp с готовым сообщением — администратор ответит и подберёт удобное время.",
     booking_call: "Удобнее позвонить?",
     f_first: "Имя",
     f_last: "Фамилия",
@@ -78,6 +78,21 @@ const I18N = {
     wa_last: "Фамилия",
     wa_dob: "Дата рождения",
     wa_phone: "Телефон",
+    f_optional: "необязательно",
+    f_doctor: "Врач",
+    f_doctor_any: "Любой свободный врач",
+    f_service: "Услуга",
+    f_service_any: "Не знаю / подберите сами",
+    f_when: "Когда вам удобно?",
+    f_when_ph: "Например: вторник, утро",
+    f_comment: "Комментарий",
+    f_comment_ph: "Жалобы, пожелания, нужен ли переводчик…",
+    wa_doctor_l: "Врач",
+    wa_service_l: "Услуга",
+    wa_when: "Удобное время",
+    wa_comment: "Комментарий",
+    rail_prev: "Назад",
+    rail_next: "Вперёд",
 
 
 
@@ -193,7 +208,7 @@ const I18N = {
     team_new: "Жаңы профиль",
 
     booking_title: "WhatsApp аркылуу жазылуу",
-    booking_text: "Төрт талааны толтуруп, баскычты басыңыз. WhatsApp даяр билдирүү менен ачылат — администратор жооп берип, ыңгайлуу убакытты тандайт.",
+    booking_text: "Төрт милдеттүү талааны толтуруп, баскычты басыңыз. WhatsApp даяр билдирүү менен ачылат — администратор жооп берип, ыңгайлуу убакытты тандайт.",
     booking_call: "Чалуу ыңгайлуубу?",
     f_first: "Аты",
     f_last: "Фамилиясы",
@@ -214,6 +229,21 @@ const I18N = {
     wa_last: "Фамилиясы",
     wa_dob: "Туулган күнү",
     wa_phone: "Телефону",
+    f_optional: "милдеттүү эмес",
+    f_doctor: "Дарыгер",
+    f_doctor_any: "Бош болгон каалаган дарыгер",
+    f_service: "Кызмат",
+    f_service_any: "Билбейм / өзүңүздөр тандаңыз",
+    f_when: "Сизге качан ыңгайлуу?",
+    f_when_ph: "Мисалы: шейшемби, эртең менен",
+    f_comment: "Комментарий",
+    f_comment_ph: "Даттануулар, каалоолор, котормочу керекпи…",
+    wa_doctor_l: "Дарыгер",
+    wa_service_l: "Кызмат",
+    wa_when: "Ыңгайлуу убакыт",
+    wa_comment: "Комментарий",
+    rail_prev: "Артка",
+    rail_next: "Алдыга",
 
 
 
@@ -329,7 +359,7 @@ const I18N = {
     team_new: "New profile",
 
     booking_title: "Book through WhatsApp",
-    booking_text: "Fill in four fields and press the button. WhatsApp opens with a ready message, and our administrator replies with a time that suits you.",
+    booking_text: "Fill in the four required fields and press the button. WhatsApp opens with a ready message, and our administrator replies with a time that suits you.",
     booking_call: "Prefer to call?",
     f_first: "First name",
     f_last: "Last name",
@@ -350,6 +380,21 @@ const I18N = {
     wa_last: "Last name",
     wa_dob: "Date of birth",
     wa_phone: "Mobile",
+    f_optional: "optional",
+    f_doctor: "Doctor",
+    f_doctor_any: "Any available doctor",
+    f_service: "Service",
+    f_service_any: "Not sure / please advise",
+    f_when: "When suits you?",
+    f_when_ph: "e.g. Tuesday morning",
+    f_comment: "Comment",
+    f_comment_ph: "Symptoms, special requests, need an interpreter…",
+    wa_doctor_l: "Doctor",
+    wa_service_l: "Service",
+    wa_when: "Preferred time",
+    wa_comment: "Comment",
+    rail_prev: "Previous",
+    rail_next: "Next",
 
 
 

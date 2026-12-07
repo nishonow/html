@@ -3,11 +3,14 @@ const CLINIC = {
   whatsapp: "996770231813",
   email: "medicalcenter@mercymed.kg",
   instagram: "mercymed.kg",
+  // Live Instagram posts: paste the JSON feed link from behold.so here, e.g. "https://feeds.behold.so/AbC123".
+  // Empty = the posts saved in js/instagram.js are shown. Setup: deploy/README.md.
+  instagramFeed: "",
   gis: "https://2gis.kg/bishkek/firm/70000001080819179",
   address: { ru: "ул. Исакеева, 18/15, ЖК «Ала-Тоо»", ky: "Исакеев көч., 18/15, «Ала-Тоо» ТЖК", en: "Isakeeva St. 18/15, Ala-Too complex" },
   addressFull: { ru: "ул. Исакеева, 18/15, блок 3\nЖК «Ала-Тоо», Бишкек", ky: "Исакеев көч., 18/15, 3-блок\n«Ала-Тоо» ТЖК, Бишкек", en: "Isakeeva St. 18/15, block 3\nAla-Too residential complex, Bishkek" },
   hours: { ru: "Открываемся в 09:00", ky: "Саат 09:00дө ачылабыз", en: "Open from 09:00" },
-  hoursFull: { ru: "Клиника открывается в 09:00\nЛаборатория: пн–пт 08:00–12:00", ky: "Клиника саат 09:00дө ачылат\nЛаборатория: дш–жм 08:00–12:00", en: "Clinic opens at 09:00\nLaboratory: Mon–Fri 08:00–12:00" },
+  hoursFull: { ru: "Клиника открывается в 09:00\nАнализы: пн–пт 08:00–12:00", ky: "Клиника саат 09:00дө ачылат\nАнализдер: дш–жм 08:00–12:00", en: "Clinic opens at 09:00\nLab tests: Mon–Fri 08:00–12:00" },
   price: { ru: "от 1 750 сом", ky: "1 750 сомдон", en: "from 1,750 som" },
 };
 
@@ -15,6 +18,7 @@ const CLINIC = {
 const SERVICES = [
   {
     id: "pediatrics",
+    book: true,
     icon: "baby",
     audience: { ru: "Дети 0–18 лет", ky: "0–18 жаштагы балдар", en: "Children 0–18" },
     price: { ru: "от 1 750 сом", ky: "1 750 сомдон", en: "from 1,750 som" },
@@ -24,6 +28,7 @@ const SERVICES = [
   },
   {
     id: "family",
+    book: true,
     icon: "users",
     audience: { ru: "Взрослые", ky: "Чоңдор", en: "Adults" },
     price: { ru: "от 1 800 сом", ky: "1 800 сомдон", en: "from 1,800 som" },
@@ -33,6 +38,7 @@ const SERVICES = [
   },
   {
     id: "hematology",
+    book: true,
     icon: "drop",
     audience: { ru: "Дети", ky: "Балдар", en: "Children" },
     price: { ru: "от 3 500 сом", ky: "3 500 сомдон", en: "from 3,500 som" },
@@ -42,6 +48,7 @@ const SERVICES = [
   },
   {
     id: "pulmonology",
+    book: true,
     icon: "lungs",
     audience: { ru: "Взрослые", ky: "Чоңдор", en: "Adults" },
     ru: ["Пульмонология", "Диагностика и лечение астмы, бронхита и других болезней лёгких."],
@@ -50,6 +57,7 @@ const SERVICES = [
   },
   {
     id: "obgyn",
+    book: true,
     icon: "heart",
     audience: { ru: "Женщины", ky: "Аялдар", en: "Women" },
     ru: ["Акушерство и гинекология", "Ведение беременности, гинекологические консультации и курсы подготовки к родам с сертифицированной доулой."],
@@ -58,6 +66,7 @@ const SERVICES = [
   },
   {
     id: "physio",
+    book: true,
     icon: "person",
     audience: { ru: "Дети и взрослые", ky: "Балдар жана чоңдор", en: "Children and adults" },
     price: { ru: "от 2 000 сом", ky: "2 000 сомдон", en: "from 2,000 som" },
@@ -75,6 +84,7 @@ const SERVICES = [
   },
   {
     id: "checkups",
+    book: true,
     icon: "shield",
     audience: { ru: "Дети и взрослые", ky: "Балдар жана чоңдор", en: "Children and adults" },
     ru: ["Профилактические осмотры", "Оценка роста и развития, проверка зрения, ЭКГ, скрининг на анемию и диабет, анализы."],
@@ -83,6 +93,7 @@ const SERVICES = [
   },
   {
     id: "documents",
+    book: true,
     icon: "file",
     audience: { ru: "Дети и взрослые", ky: "Балдар жана чоңдор", en: "Children and adults" },
     ru: ["Медицинские справки", "Справки и заключения для школы, перелёта, поездок, работы и страховой."],
@@ -94,12 +105,13 @@ const SERVICES = [
     icon: "flask",
     audience: { ru: "Дети и взрослые", ky: "Балдар жана чоңдор", en: "Children and adults" },
     price: { ru: "скидка 30% на все анализы", ky: "бардык анализдерге 30% арзандатуу", en: "30% off all tests" },
-    ru: ["Лаборатория", "Лаборатория в клинике вместе с партнёром Express Plus. Анализы с понедельника по пятницу, 08:00–12:00."],
-    ky: ["Лаборатория", "Клиникадагы лаборатория, өнөктөшүбүз Express Plus менен. Анализдер дүйшөмбүдөн жумага чейин, 08:00–12:00."],
-    en: ["Laboratory", "In-house laboratory with our partner Express Plus. Lab tests Monday to Friday, 08:00–12:00."],
+    ru: ["Анализы со скидкой 30%", "Анализы делают наши лаборатории-партнёры, среди них Express Plus. Они дают клинике скидку 30%, и мы полностью передаём её вам: мы не зарабатываем на анализах и назначаем только нужные. Анализы сдают с понедельника по пятницу, 08:00–12:00."],
+    ky: ["30% арзандатуу менен анализдер", "Анализдерди өнөктөш лабораторияларыбыз жасайт, алардын бири — Express Plus. Алар клиникага 30% арзандатуу беришет, биз аны толугу менен сизге беребиз: анализдерден киреше албайбыз жана керектүүлөрүн гана дайындайбыз. Анализдер дүйшөмбүдөн жумага чейин, 08:00–12:00 тапшырылат."],
+    en: ["Lab tests at 30% off", "Tests are done by our partner laboratories, including Express Plus. They give the clinic a 30% discount and we pass all of it on to you: we don't earn from lab tests, and we order only the ones you need. Tests are taken Monday to Friday, 08:00–12:00."],
   },
   {
     id: "psychology",
+    book: true,
     icon: "chat",
     audience: { ru: "Дети и родители", ky: "Балдар жана ата-энелер", en: "Children and parents" },
     ru: ["Психолог", "Поддержка детей, родителей и всей семьи."],
@@ -108,6 +120,7 @@ const SERVICES = [
   },
   {
     id: "home",
+    book: true,
     icon: "home",
     audience: { ru: "Дети", ky: "Балдар", en: "Children" },
     ru: ["Выезд на дом", "Врач приедет, если ребёнку тяжело выйти из дома."],
@@ -141,6 +154,8 @@ const TEAM_IMG = "img/team/";
 
 const DOCTORS = [
   {
+    id: "lukas",
+    intl: true,
     services: ["pediatrics", "hematology"],
     name: { ru: "Лукас Рафаэль Мейер-Ландольт", ky: "Лукас Рафаэль Мейер-Ландольт", en: "Lukas Rafael Meier-Landolt" },
     role: { ru: "Детский гематолог-онколог, педиатр", ky: "Балдар гематолог-онкологу, педиатр", en: "Pediatric hematologist-oncologist, pediatrician" },
@@ -149,6 +164,8 @@ const DOCTORS = [
     photo: TEAM_IMG + "lukas.webp",
   },
   {
+    id: "nancy",
+    intl: true,
     services: ["pediatrics"],
     name: { ru: "Нэнси Яу", ky: "Нэнси Яу", en: "Nancy Yau" },
     role: { ru: "Педиатр", ky: "Педиатр", en: "Pediatrician" },
@@ -157,6 +174,8 @@ const DOCTORS = [
     photo: TEAM_IMG + "nancy.webp",
   },
   {
+    id: "jonathan",
+    intl: true,
     services: ["pediatrics"],
     name: { ru: "Джонатан Уильямс", ky: "Джонатан Уильямс", en: "Jonathan Williams" },
     role: { ru: "Главный врач, педиатр", ky: "Башкы дарыгер, педиатр", en: "Chief doctor, pediatrician" },
@@ -165,6 +184,7 @@ const DOCTORS = [
     photo: TEAM_IMG + "jonathan.webp",
   },
   {
+    id: "irina",
     services: ["pediatrics", "family"],
     name: { ru: "Ирина Пак", ky: "Ирина Пак", en: "Irina Pak" },
     role: { ru: "Педиатр, терапевт", ky: "Педиатр, терапевт", en: "Pediatrician, therapist" },
@@ -173,6 +193,7 @@ const DOCTORS = [
     photo: TEAM_IMG + "irina.webp",
   },
   {
+    id: "nasyikat",
     services: ["pulmonology", "family"],
     name: { ru: "Насыйкат Дононбаева", ky: "Насыйкат Дононбаева", en: "Nasyikat Dononbaeva" },
     role: { ru: "Пульмонолог, терапевт, высшая категория", ky: "Пульмонолог, терапевт, жогорку категория", en: "Pulmonologist, therapist, highest category" },
@@ -181,6 +202,7 @@ const DOCTORS = [
     photo: TEAM_IMG + "nasyikat.webp",
   },
   {
+    id: "symbat",
     services: ["obgyn"],
     name: { ru: "Сымбат Садырбаева", ky: "Сымбат Садырбаева", en: "Symbat Sadyrbaeva" },
     role: { ru: "Акушер-гинеколог", ky: "Акушер-гинеколог", en: "Obstetrician-gynecologist" },
@@ -189,6 +211,7 @@ const DOCTORS = [
     photo: TEAM_IMG + "symbat.webp",
   },
   {
+    id: "makhabat",
     services: ["obgyn"],
     name: { ru: "Махабат Алиева", ky: "Махабат Алиева", en: "Makhabat Alieva" },
     role: { ru: "Директор, доула", ky: "Директор, доула", en: "Director, doula" },
@@ -197,6 +220,7 @@ const DOCTORS = [
     photo: TEAM_IMG + "makhabat.webp",
   },
   {
+    id: "nabat",
     services: ["pediatrics"],
     name: { ru: "Набат Гасымова", ky: "Набат Гасымова", en: "Nabat Gasymova" },
     role: { ru: "Детский анестезиолог-реаниматолог, педиатр", ky: "Балдар анестезиолог-реаниматологу, педиатр", en: "Pediatric anesthesiologist, pediatrician" },
@@ -205,6 +229,8 @@ const DOCTORS = [
     photo: TEAM_IMG + "nabat.webp",
   },
   {
+    id: "madison",
+    intl: true,
     services: ["physio"],
     name: { ru: "Мэдисон Смит", ky: "Мэдисон Смит", en: "Madison Smith" },
     role: { ru: "Физиотерапевт", ky: "Физиотерапевт", en: "Physical therapist" },
@@ -212,6 +238,7 @@ const DOCTORS = [
     photo: TEAM_IMG + "madison.webp",
   },
   {
+    id: "nargiza",
     services: ["ultrasound"],
     name: { ru: "Наргиза Исламова", ky: "Наргиза Исламова", en: "Nargiza Islamova" },
     role: { ru: "Врач УЗИ", ky: "УЗИ дарыгери", en: "Ultrasound" },
@@ -234,9 +261,9 @@ const NEWS = [
     id: "lab-discount",
     date: "2026-10-10",
     icon: "flask",
-    ru: ["Скидка 30% на все анализы", "Лаборатория в клинике работает вместе с Express Plus: скидка 30% на все анализы. Сдать можно с понедельника по пятницу, 08:00–12:00."],
-    ky: ["Бардык анализдерге 30% арзандатуу", "Клиникадагы лаборатория Express Plus менен бирге иштейт: бардык анализдерге 30% арзандатуу. Дүйшөмбүдөн жумага чейин, 08:00–12:00 тапшырсаңыз болот."],
-    en: ["30% off all lab tests", "Our in-house laboratory works with Express Plus: 30% off all tests. Open Monday to Friday, 08:00–12:00."],
+    ru: ["Скидка 30% на все анализы", "Лаборатории-партнёры, среди них Express Plus, дают клинике скидку 30% — и мы полностью передаём её пациентам. Мы не зарабатываем на анализах, поэтому назначаем только нужные. Анализы сдают с понедельника по пятницу, 08:00–12:00."],
+    ky: ["Бардык анализдерге 30% арзандатуу", "Өнөктөш лабораториялар, алардын бири Express Plus, клиникага 30% арзандатуу беришет — биз аны толугу менен бейтаптарга беребиз. Анализдерден киреше албайбыз, ошондуктан керектүүлөрүн гана дайындайбыз. Анализдер дүйшөмбүдөн жумага чейин, 08:00–12:00 тапшырылат."],
+    en: ["30% off all lab tests", "Our partner laboratories, including Express Plus, give the clinic a 30% discount, and we pass all of it on to patients. We don't earn from lab tests, so we only order the ones you need. Tests are taken Monday to Friday, 08:00–12:00."],
   },
   {
     id: "whatsapp-booking",
@@ -250,10 +277,49 @@ const NEWS = [
 
 const PROMO = {
   enabled: true,
-  link: "#news/lab-discount",
-  ru: ["Скидка 30% на все анализы в лаборатории клиники.", "Подробнее"],
-  ky: ["Клиниканын лабораториясында бардык анализдерге 30% арзандатуу.", "Толугураак"],
-  en: ["30% off all lab tests at our in-house laboratory.", "Details"],
+  link: "services.html#lab",
+  ru: ["Скидка 30% на все анализы.", "Подробнее"],
+  ky: ["Бардык анализдерге 30% арзандатуу.", "Толугураак"],
+  en: ["30% off all lab tests.", "Details"],
 };
 
-const DEFAULT_DATA = { clinic: CLINIC, services: SERVICES, plans: PLANS, doctors: DOCTORS, news: NEWS, promo: PROMO };
+// Frequently asked questions (booking page). Each entry: [question, answer].
+const FAQ = [
+  {
+    ru: ["Нужно ли записываться заранее?", "Да, лучше записаться: заполните форму на этой странице, напишите в WhatsApp или позвоните. Администратор ответит и предложит удобное время."],
+    ky: ["Алдын ала жазылуу керекпи?", "Ооба, жазылган жакшы: ушул беттеги форманы толтуруңуз, WhatsApp'ка жазыңыз же чалыңыз. Администратор жооп берип, ыңгайлуу убакыт сунуштайт."],
+    en: ["Do I need to book in advance?", "Yes, please book first: fill in the form on this page, message us on WhatsApp or call. Our administrator will reply with a time that suits you."],
+  },
+  {
+    ru: ["На каких языках проходит приём?", "На кыргызском, русском, английском, китайском, немецком и французском. Напишите в комментарии, какой язык вам удобен, — подберём врача."],
+    ky: ["Кабыл алуу кайсы тилдерде өтөт?", "Кыргыз, орус, англис, кытай, немис жана француз тилдеринде. Комментарийге кайсы тил ыңгайлуу экенин жазыңыз — дарыгер тандап беребиз."],
+    en: ["Which languages do your doctors speak?", "Kyrgyz, Russian, English, Chinese, German and French. Tell us your language in the comment field and we will match you with a doctor."],
+  },
+  {
+    ru: ["Вы принимаете только детей?", "Нет. Мы клиника для всей семьи: педиатры принимают детей, а терапевты, пульмонолог и гинеколог — взрослых."],
+    ky: ["Балдарды гана кабыл аласызбы?", "Жок. Биз бүт үй-бүлө үчүн клиникабыз: педиатрлар балдарды, терапевттер, пульмонолог жана гинеколог чоңдорду кабыл алышат."],
+    en: ["Do you only see children?", "No. We are a clinic for the whole family: pediatricians see children, and our family doctors, pulmonologist and gynecologist see adults."],
+  },
+  {
+    ru: ["Сколько стоит приём?", "Приём врача — от 1 750 сом. Цены по направлениям указаны на странице услуг, точную стоимость администратор подтвердит при записи."],
+    ky: ["Кабыл алуу канча турат?", "Дарыгердин кабыл алуусу — 1 750 сомдон. Багыттар боюнча баалар кызматтар бетинде көрсөтүлгөн, так баасын администратор жазылууда тактайт."],
+    en: ["How much is a consultation?", "A doctor's consultation starts from 1,750 som. Prices by specialty are on the services page, and the administrator confirms the exact cost when you book."],
+  },
+  {
+    ru: ["Как работает скидка 30% на анализы?", "Лаборатории-партнёры дают клинике скидку 30%, и мы полностью передаём её вам. Мы не зарабатываем на анализах, поэтому врач назначает только те, что действительно нужны."],
+    ky: ["Анализдерге 30% арзандатуу кантип иштейт?", "Өнөктөш лабораториялар клиникага 30% арзандатуу беришет, биз аны толугу менен сизге беребиз. Анализдерден киреше албайбыз, ошондуктан дарыгер чындап керектүүлөрүн гана дайындайт."],
+    en: ["How does the 30% lab discount work?", "Our partner laboratories give the clinic a 30% discount and we pass all of it on to you. We don't earn from lab tests, so your doctor only orders the ones you really need."],
+  },
+  {
+    ru: ["Можно ли получить справку для школы, поездки или работы?", "Да. Мы оформляем справки и заключения для школы, перелёта, поездок, работы и страховой, в том числе на английском языке."],
+    ky: ["Мектеп, саякат же жумуш үчүн маалымкат алса болобу?", "Ооба. Мектеп, учуу, саякат, жумуш жана камсыздандыруу үчүн маалымкаттарды жана корутундуларды, анын ичинде англис тилинде, даярдайбыз."],
+    en: ["Can I get a medical certificate for school, travel or work?", "Yes. We issue certificates and reports for school, flying, travel, employment and insurance, including in English."],
+  },
+  {
+    ru: ["У меня просто вопрос. Обязательно заполнять форму?", "Нет. Форма нужна только для записи. С любым вопросом просто напишите нам в WhatsApp или позвоните."],
+    ky: ["Менде жөн гана суроо бар. Форманы толтуруу милдеттүүбү?", "Жок. Форма жазылуу үчүн гана керек. Каалаган суроо менен WhatsApp'ка жазыңыз же чалыңыз."],
+    en: ["I only have a question. Do I have to fill in the form?", "No. The form is only for booking. For any question, just message us on WhatsApp or call."],
+  },
+];
+
+const DEFAULT_DATA = { clinic: CLINIC, services: SERVICES, plans: PLANS, doctors: DOCTORS, news: NEWS, promo: PROMO, faq: FAQ };
