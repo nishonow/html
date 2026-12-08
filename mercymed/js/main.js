@@ -723,8 +723,16 @@ const revealObserver = new IntersectionObserver((entries) => {
   });
 }, { rootMargin: "0px 0px -8% 0px" });
 
+// What is already on screen when the page opens is shown at once (no slide-in),
+// so a page never jumps on arrival; the animation is for content scrolled into view.
+let firstRender = true;
+
 function observeReveal(elements) {
   elements.forEach((el) => {
+    if (firstRender && el.getBoundingClientRect().top < innerHeight) {
+      el.classList.add("is-visible", "is-instant");
+      return;
+    }
     const siblings = [...el.parentElement.children].filter((c) => c.classList.contains("reveal"));
     el.style.setProperty("--i", Math.min(siblings.indexOf(el), 6));
     revealObserver.observe(el);
@@ -789,9 +797,65 @@ function setupRails() {
       list.scrollTo({ left: next.offsetLeft - list.firstElementChild.offsetLeft, behavior: scrollBehavior() });
     });
   });
+  document.querySelectorAll(".rail").forEach(dragToScroll);
   railMobile.addEventListener("change", updateRails);
   addEventListener("resize", updateRails, { passive: true });
   addEventListener("load", updateRails);
+}
+
+// Touch screens swipe a rail natively; with a mouse (a narrow desktop window)
+// the row can be dragged the same way. A drag never counts as a click on a card.
+function dragToScroll(list) {
+  const scrollable = () => railMobile.matches && list.scrollWidth > list.clientWidth + 2;
+  const sync = () => list.classList.toggle("is-draggable", scrollable());
+  sync();
+  railMobile.addEventListener("change", sync);
+  addEventListener("resize", sync, { passive: true });
+
+  let startX = 0, startLeft = 0, startIndex = 0, down = false, dragged = false;
+  list.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.button !== 0 || !scrollable()) return;
+    down = true;
+    dragged = false;
+    startX = e.clientX;
+    startLeft = list.scrollLeft;
+    startIndex = railIndex(list);
+  });
+  list.addEventListener("pointermove", (e) => {
+    if (!down) return;
+    const dx = e.clientX - startX;
+    if (!dragged && Math.abs(dx) < 6) return;
+    if (!dragged) {
+      dragged = true;
+      list.setPointerCapture(e.pointerId);
+      list.classList.add("is-dragging");
+    }
+    list.scrollLeft = startLeft - dx;
+  });
+  const end = (e) => {
+    if (!down) return;
+    down = false;
+    if (!dragged) return;
+    list.classList.remove("is-dragging");
+    // settle on a card: a short flick moves one card in the drag direction
+    const dx = e.clientX - startX;
+    const items = list.children;
+    let i = railIndex(list);
+    if (Math.abs(dx) > 40 && i === startIndex) i += dx < 0 ? 1 : -1;
+    i = Math.max(0, Math.min(items.length - 1, i));
+    list.style.scrollSnapType = "none";
+    list.scrollTo({ left: items[i].offsetLeft - items[0].offsetLeft, behavior: scrollBehavior() });
+    setTimeout(() => (list.style.scrollSnapType = ""), 450);
+  };
+  list.addEventListener("pointerup", end);
+  list.addEventListener("pointercancel", end);
+  list.addEventListener("click", (e) => {
+    if (!dragged) return;
+    dragged = false;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
+  list.addEventListener("dragstart", (e) => e.preventDefault());
 }
 
 /* ---------- booking ---------- */
@@ -896,17 +960,25 @@ function enhanceSelect(select) {
       <li role="option" id="${select.id}-opt-${i}" aria-selected="${o.selected}" data-i="${i}">${optionHtml(o)}<svg class="select__check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></li>`).join("");
     list.hidden = false;
     box.classList.add("is-open");
+    document.body.classList.add("is-picking");
     button.setAttribute("aria-expanded", "true");
     setActive(select.selectedIndex);
     list.focus({ preventScroll: true });
-    // keep the open list on screen above the bottom action bar
+    // if the list does not fit below the field, bring the field up under the header
+    // (never further), so the whole list is visible without scrolling the page
     const r = list.getBoundingClientRect();
-    if (r.bottom > innerHeight - 80) scrollBy({ top: r.bottom - innerHeight + 96, behavior: scrollBehavior() });
+    const room = innerHeight - 16;
+    if (r.bottom > room) {
+      const headerH = document.querySelector(".header")?.getBoundingClientRect().bottom || 0;
+      const maxUp = button.getBoundingClientRect().top - headerH - 12;
+      scrollBy({ top: Math.min(r.bottom - room, maxUp), behavior: scrollBehavior() });
+    }
   };
   const close = (focus = false) => {
     if (list.hidden) return;
     list.hidden = true;
     box.classList.remove("is-open");
+    document.body.classList.remove("is-picking");
     button.setAttribute("aria-expanded", "false");
     if (focus) button.focus();
   };
@@ -917,7 +989,16 @@ function enhanceSelect(select) {
     close(true);
   };
 
-  button.addEventListener("click", () => (list.hidden ? open() : close()));
+  // Remember whether the list was open when the press started: on phones and in Safari
+  // a tap does not focus the button, so the list may already have closed by the click.
+  let wasOpen = false;
+  button.addEventListener("pointerdown", () => (wasOpen = !list.hidden));
+  button.addEventListener("click", (e) => {
+    const openBefore = e.detail ? wasOpen : !list.hidden; // detail 0 = keyboard
+    wasOpen = false;
+    if (openBefore) close();
+    else open();
+  });
   button.addEventListener("keydown", (e) => {
     if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) {
       e.preventDefault();
@@ -958,8 +1039,10 @@ function enhanceSelect(select) {
       if (i >= 0) setActive(i);
     }
   });
-  document.addEventListener("click", (e) => !box.contains(e.target) && close());
-  list.addEventListener("focusout", (e) => !box.contains(e.relatedTarget) && close());
+  // pointerdown, not click: iOS sends no click for taps on plain text or empty space
+  document.addEventListener("pointerdown", (e) => !box.contains(e.target) && close());
+  // keyboard focus moving elsewhere closes it; a tap (relatedTarget null) is handled above
+  list.addEventListener("focusout", (e) => e.relatedTarget && !box.contains(e.relatedTarget) && close());
 
   const api = { sync, close, button };
   customSelects.push(api);
@@ -1211,7 +1294,7 @@ function setupFab() {
   };
   toggle.addEventListener("click", (e) => setOpen(!fab.classList.contains("is-open"), { focus: e.detail === 0 }));
   fab.querySelectorAll(".fab__item").forEach((a) => a.addEventListener("click", () => setOpen(false)));
-  document.addEventListener("click", (e) => !fab.contains(e.target) && setOpen(false));
+  document.addEventListener("pointerdown", (e) => !fab.contains(e.target) && setOpen(false));
   addEventListener("keydown", (e) => e.key === "Escape" && fab.classList.contains("is-open") && setOpen(false, { focus: true }));
 }
 
@@ -1255,7 +1338,7 @@ function setupLangMenus() {
       if (b.dataset.lang !== lang) applyLang(b.dataset.lang, { animate: true });
     }));
   });
-  document.addEventListener("click", (e) => boxes.forEach((box) => !box.contains(e.target) && setOpen(box, false)));
+  document.addEventListener("pointerdown", (e) => boxes.forEach((box) => !box.contains(e.target) && setOpen(box, false)));
   addEventListener("keydown", (e) => e.key === "Escape" && boxes.forEach((box) => box.classList.contains("is-open") && setOpen(box, false, { focus: true })));
 }
 
@@ -1297,4 +1380,6 @@ setupTeamFilter();
 setupRails();
 setupCopy();
 loadInstagramFeed();
+firstRender = false;
+document.documentElement.classList.add("ready");
 requestAnimationFrame(() => document.body.classList.add("is-loaded"));

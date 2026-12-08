@@ -49,7 +49,8 @@
   }
   </script>
   <link rel="stylesheet" href="css/styles.css">
-  <script>document.documentElement.classList.add("js")</script>
+  <script>document.documentElement.classList.add("js"); setTimeout(() => document.documentElement.classList.add("ready"), 3000)</script>
+  <link rel="expect" href="#ready" blocking="render">
 </head>
 <body data-page="home">
   <main id="main">
@@ -191,5 +192,6 @@
   <script src="js/instagram.js"></script>
   <script src="js/layout.js"></script>
   <script src="js/main.js"></script>
+  <i id="ready" hidden></i>
 </body>
 </html>
