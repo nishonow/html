@@ -647,8 +647,8 @@ main, .footer { transition: opacity .2s ease; }
   .svc__tab { gap: 14px; padding: 18px 0; font-size: 1.1875rem; color: var(--text); }
   .svc__num { display: none; }
   .svc__tab .icon { display: block; flex: none; width: 26px; height: 26px; margin: 0; }
-  .svc__tab::after { content: "+"; opacity: 1; transform: none; font-size: 1.5rem; font-weight: 400; color: var(--text-2); transition: transform .3s var(--ease); }
-  .svc__tab[aria-expanded="true"]::after { transform: rotate(45deg); }
+  .svc__tab::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 6px; border: solid var(--text-2); border-width: 0 1.75px 1.75px 0; opacity: 1; transform: translateY(-3px) rotate(45deg); transition: transform .3s var(--ease); }
+  .svc__tab[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
   .svc__tab[aria-expanded="true"] + .svc__body { display: grid; gap: 16px; padding: 0 0 24px 40px; animation: svc-in .4s var(--ease); }
   .svc__body > .icon, .svc__body > h3 { display: none; }
   .svc__body .svc__text { font-size: var(--t-body); }
@@ -690,18 +690,14 @@ main, .footer { transition: opacity .2s ease; }
   .facts, .info { gap: 16px; }
   .pairs, .pairs--4, .form__row { grid-template-columns: 1fr; }
   .form { padding: 24px; }
-  .hero .actions .btn { flex: 1 1 100%; }
   .footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; }
   .footer__brand { grid-column: 1 / -1; }
   .footer__bottom { flex-direction: column; gap: 8px; }
-  .promo { width: 100%; max-height: 92dvh; margin: auto 0 0; border-radius: var(--r-lg) var(--r-lg) 0 0; }
-  .promo[open] { grid-template-columns: 1fr; grid-auto-rows: max-content; animation-name: sheet-in; }
-  .promo.is-closing { animation-name: sheet-out; }
+  .promo { width: calc(100% - 32px); max-height: calc(100dvh - 32px); margin: auto; border-radius: var(--r-lg); }
+  .promo[open] { grid-template-columns: 1fr; grid-auto-rows: max-content; }
   .promo__media { aspect-ratio: 16 / 10; min-height: 0; }
-  .promo__body { padding: 28px var(--gutter) calc(28px + env(safe-area-inset-bottom)); }
+  .promo__body { padding: 24px 20px; }
   .promo__body .btn { justify-self: stretch; }
-  @keyframes sheet-in { from { transform: translateY(100%); } }
-  @keyframes sheet-out { to { transform: translateY(100%); } }
 }
 
 /* Kyrgyz labels are longer: tighten the desktop menu so it stays on one line */
@@ -1162,8 +1158,7 @@ a.doctor__photo { display: grid; cursor: pointer; }
   .doc-modal[open] { grid-template-columns: 1fr; }
   .doc-modal__media { aspect-ratio: 4 / 3; }
   .doc-modal__media .doctor__initials { min-height: 0; }
-  .doc-modal__body { padding: 28px var(--gutter) calc(28px + env(safe-area-inset-bottom)); }
-  .doc-modal__actions .btn { flex: 1 1 100%; }
+  .doc-modal__body { padding: 24px 20px; }
 
   /* doctors page: short bios in the list, the full text is in the profile */
   .team--grid .doctor__bio { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -1186,7 +1181,7 @@ a.doctor__photo { display: grid; cursor: pointer; }
 }
 
 @media (max-width: 560px) {
-  .doc-modal { width: 100%; }
+  .doc-modal { width: calc(100% - 32px); }
 }
 
 .doc-modal__facts li::first-letter { text-transform: uppercase; }
@@ -1514,4 +1509,27 @@ a.doctor__photo { display: grid; cursor: pointer; }
   .way__value { font-size: 1.125rem; }
   .way__value--md { font-size: 1rem; }
   .way__actions { padding-top: 12px; }
+}
+
+/* phones: Book on its own row, WhatsApp and Call share the next one */
+.lbl-short { display: none; }
+@media (max-width: 560px) {
+  :root { --section: 48px; }
+  .hero .actions .btn, .doc-modal__actions .btn { flex: 1 1 0; min-width: 0; padding-inline: 16px; }
+  .hero .actions .btn--primary, .doc-modal__actions .btn--primary { flex-basis: 100%; }
+  .lbl-full { display: none; }
+  .lbl-short { display: inline; }
+}
+
+/* "Read more" for long paragraphs, phones only */
+.more-btn { display: none; }
+@media (max-width: 560px) {
+  [data-more].is-clamped { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .more-btn {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 4px; padding: 0;
+    border: 0; background: none; font: inherit; font-weight: 500; color: var(--text); cursor: pointer;
+    text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px;
+  }
+  .more-btn[hidden] { display: none; }
+  .more-btn:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
 }

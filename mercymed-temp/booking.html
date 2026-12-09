@@ -68,6 +68,10 @@
             <label class="field"><span class="field__label"><span data-i18n="f_dob"></span> <b class="req" aria-hidden="true">*</b></span><input type="text" name="dob" inputmode="numeric" autocomplete="bday" maxlength="10" data-i18n-attr="placeholder:f_dob_ph" aria-describedby="err-dob" required><span class="field__error" id="err-dob"></span></label>
             <label class="field"><span class="field__label"><span data-i18n="f_phone"></span> <b class="req" aria-hidden="true">*</b></span><input type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="+996" aria-describedby="err-phone" required><span class="field__error" id="err-phone"></span></label>
           </div>
+          <fieldset class="field field--group">
+            <legend class="field__label"><span data-i18n="f_who"></span> <em class="field__opt" data-i18n="f_optional"></em></legend>
+            <div class="quick"><label class="chip chip--radio"><input type="radio" name="who" value="who_child"><span data-i18n="who_child"></span></label><label class="chip chip--radio"><input type="radio" name="who" value="who_adult"><span data-i18n="who_adult"></span></label><label class="chip chip--radio"><input type="radio" name="who" value="who_preg"><span data-i18n="who_preg"></span></label></div>
+          </fieldset>
           <label class="field"><span class="field__label"><span data-i18n="f_doctor"></span> <em class="field__opt" data-i18n="f_optional"></em></span><select name="doctor" id="fDoctor"></select></label>
           <label class="field"><span class="field__label"><span data-i18n="f_service"></span> <em class="field__opt" data-i18n="f_optional"></em></span><select name="service" id="fService"></select></label>
           <label class="field"><span class="field__label"><span data-i18n="f_when"></span> <em class="field__opt" data-i18n="f_optional"></em></span><input name="when" id="fWhen" maxlength="80" data-i18n-attr="placeholder:f_when_ph"></label>

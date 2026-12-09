@@ -149,7 +149,8 @@
       <div class="doc-modal__svc" id="doctorModalSvc"></div>
       <div class="doc-modal__actions">
         <a class="btn btn--primary" id="doctorModalBook" href="booking.html"></a>
-        <a class="btn btn--secondary" id="doctorModalAsk" href="#" target="_blank" rel="noopener"><svg class="icon icon--btn" aria-hidden="true"><use href="#i-message"/></svg><span data-i18n="doc_ask"></span></a>
+        <a class="btn btn--secondary" id="doctorModalAsk" href="#" target="_blank" rel="noopener"><svg class="icon icon--btn" aria-hidden="true"><use href="#i-message"/></svg><span class="lbl-full" data-i18n="doc_ask"></span><span class="lbl-short">WhatsApp</span></a>
+        <a class="btn btn--secondary js-tel" href="tel:+996770231813"><svg class="icon icon--btn" aria-hidden="true"><use href="#i-phone"/></svg><span data-i18n="cta_call"></span></a>
       </div>
     </div>
   </dialog>`;

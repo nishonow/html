@@ -294,7 +294,9 @@ function fillDoctor(d) {
   $("doctorModalMedia").innerHTML = doctorPhoto(d);
   $("doctorModalRole").textContent = d.role[lang];
   $("doctorModalName").textContent = d.name[lang];
-  $("doctorModalFacts").innerHTML = doctorMeta(d).map((m) => `<li>${esc(m)}</li>`).join("");
+  const facts = doctorMeta(d);
+  if (d.langs?.length) facts.push(`${t("doc_langs")}: ${d.langs.map((l) => t(`lng_${l}`)).join(", ")}`);
+  $("doctorModalFacts").innerHTML = facts.map((m) => `<li>${esc(m)}</li>`).join("");
   $("doctorModalBio").textContent = d.bio?.[lang] || "";
   const services = DATA.services.filter((s) => d.services.includes(s.id));
   $("doctorModalSvc").innerHTML = services.length
@@ -693,6 +695,7 @@ function applyLang(next, { animate = false } = {}) {
     const doctor = openDoctor && DATA.doctors.find((d) => d.id === openDoctor.dataset.id);
     if (doctor) fillDoctor(doctor);
     renderWhenQuick();
+    renderReadMore();
     localizeLinks();
     observeReveal(document.querySelectorAll(".reveal:not(.is-visible)"));
     updateRails();
@@ -1064,6 +1067,7 @@ function bookingMessage(form, { preview = false } = {}) {
   ];
   const doctor = DATA.doctors.find((d) => d.id === data.doctor);
   const service = DATA.services.find((s) => s.id === data.service);
+  if (data.who) lines.push(`${t("wa_who")}: ${t(data.who)}`);
   if (doctor) lines.push(`${t("wa_doctor_l")}: ${doctor.name[lang]}`);
   if (service) lines.push(`${t("wa_service_l")}: ${service[lang][0]}`);
   if (data.when?.trim()) lines.push(`${t("wa_when")}: ${data.when.trim()}`);
@@ -1143,6 +1147,18 @@ function setupBooking() {
   });
 
   setupWhenQuick(form);
+
+  // "Who is the patient" is optional: tapping the chosen chip again clears it
+  form.querySelectorAll('input[name="who"]').forEach((radio) => {
+    let was = false;
+    radio.closest("label").addEventListener("pointerdown", () => (was = radio.checked));
+    radio.addEventListener("click", () => {
+      if (!was) return;
+      radio.checked = false;
+      was = false;
+      updatePreview();
+    });
+  });
 
   form.dob.addEventListener("input", () => {
     form.dob.value = maskDate(form.dob.value);
@@ -1282,6 +1298,35 @@ function setupHeader() {
 }
 
 // Floating contact button: a tap opens the options above it; a tap outside, Escape or choosing one closes it.
+/* ---------- "Read more" for long paragraphs on phones ---------- */
+
+const phoneMq = matchMedia("(max-width: 560px)");
+
+function renderReadMore() {
+  document.querySelectorAll("[data-more]").forEach((p, i) => {
+    let btn = p.nextElementSibling;
+    if (!btn || !btn.classList.contains("more-btn")) {
+      if (!p.id) p.id = `more-${i}`;
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = p.classList.contains("reveal") ? "more-btn reveal" : "more-btn";
+      btn.setAttribute("aria-controls", p.id);
+      btn.addEventListener("click", () => {
+        const open = p.classList.toggle("is-clamped") === false;
+        btn.setAttribute("aria-expanded", open);
+        btn.textContent = t(open ? "read_less" : "read_more");
+      });
+      p.after(btn);
+    }
+    p.classList.add("is-clamped");
+    btn.setAttribute("aria-expanded", "false");
+    btn.textContent = t("read_more");
+    btn.hidden = !phoneMq.matches || p.scrollHeight <= p.clientHeight + 2;
+  });
+}
+phoneMq.addEventListener("change", renderReadMore);
+if (document.fonts) document.fonts.ready.then(renderReadMore);
+
 function setupFab() {
   const fab = $("fab");
   if (!fab) return;

@@ -39,6 +39,7 @@ In `js/data.js`, `const DOCTORS`. Copy one existing doctor (from `{` to `},`) an
   name: { ru: "Аида …", ky: "Аида …", en: "Aida …" },
   role: { ru: "Педиатр", ky: "Педиатр", en: "Pediatrician" },
   years: 8,                         // years of experience (optional)
+  langs: ["ky", "ru"],               // languages of consultation: ky, ru, en, de, fr, zh
   rating: 9.8, reviews: 12,         // from odoctor.kg (optional)
   bio: { ru: "Два предложения о враче.", ky: "…", en: "…" },
   photo: TEAM_IMG + "aida.webp",    // optional; without a photo the initials are shown

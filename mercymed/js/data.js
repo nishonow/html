@@ -155,6 +155,7 @@ const TEAM_IMG = "img/team/";
 const DOCTORS = [
   {
     id: "lukas",
+    langs: ["de","fr","en"],
     intl: true,
     services: ["pediatrics", "hematology"],
     name: { ru: "Лукас Рафаэль Мейер-Ландольт", ky: "Лукас Рафаэль Мейер-Ландольт", en: "Lukas Rafael Meier-Landolt" },
@@ -165,6 +166,7 @@ const DOCTORS = [
   },
   {
     id: "nancy",
+    langs: ["en","zh"],
     intl: true,
     services: ["pediatrics"],
     name: { ru: "Нэнси Яу", ky: "Нэнси Яу", en: "Nancy Yau" },
@@ -175,6 +177,7 @@ const DOCTORS = [
   },
   {
     id: "jonathan",
+    langs: ["en"],
     intl: true,
     services: ["pediatrics"],
     name: { ru: "Джонатан Уильямс", ky: "Джонатан Уильямс", en: "Jonathan Williams" },
@@ -185,6 +188,7 @@ const DOCTORS = [
   },
   {
     id: "irina",
+    langs: ["ky","ru"],
     services: ["pediatrics", "family"],
     name: { ru: "Ирина Пак", ky: "Ирина Пак", en: "Irina Pak" },
     role: { ru: "Педиатр, терапевт", ky: "Педиатр, терапевт", en: "Pediatrician, therapist" },
@@ -194,6 +198,7 @@ const DOCTORS = [
   },
   {
     id: "nasyikat",
+    langs: ["ky","ru"],
     services: ["pulmonology", "family"],
     name: { ru: "Насыйкат Дононбаева", ky: "Насыйкат Дононбаева", en: "Nasyikat Dononbaeva" },
     role: { ru: "Пульмонолог, терапевт, высшая категория", ky: "Пульмонолог, терапевт, жогорку категория", en: "Pulmonologist, therapist, highest category" },
@@ -203,6 +208,7 @@ const DOCTORS = [
   },
   {
     id: "symbat",
+    langs: ["ky","ru"],
     services: ["obgyn"],
     name: { ru: "Сымбат Садырбаева", ky: "Сымбат Садырбаева", en: "Symbat Sadyrbaeva" },
     role: { ru: "Акушер-гинеколог", ky: "Акушер-гинеколог", en: "Obstetrician-gynecologist" },
@@ -212,6 +218,7 @@ const DOCTORS = [
   },
   {
     id: "makhabat",
+    langs: ["ky","ru"],
     services: ["obgyn"],
     name: { ru: "Махабат Алиева", ky: "Махабат Алиева", en: "Makhabat Alieva" },
     role: { ru: "Директор, доула", ky: "Директор, доула", en: "Director, doula" },
@@ -221,6 +228,7 @@ const DOCTORS = [
   },
   {
     id: "nabat",
+    langs: ["ky","ru"],
     services: ["pediatrics"],
     name: { ru: "Набат Гасымова", ky: "Набат Гасымова", en: "Nabat Gasymova" },
     role: { ru: "Детский анестезиолог-реаниматолог, педиатр", ky: "Балдар анестезиолог-реаниматологу, педиатр", en: "Pediatric anesthesiologist, pediatrician" },
@@ -230,6 +238,7 @@ const DOCTORS = [
   },
   {
     id: "madison",
+    langs: ["en"],
     intl: true,
     services: ["physio"],
     name: { ru: "Мэдисон Смит", ky: "Мэдисон Смит", en: "Madison Smith" },
@@ -239,6 +248,7 @@ const DOCTORS = [
   },
   {
     id: "nargiza",
+    langs: ["ky","ru"],
     services: ["ultrasound"],
     name: { ru: "Наргиза Исламова", ky: "Наргиза Исламова", en: "Nargiza Islamova" },
     role: { ru: "Врач УЗИ", ky: "УЗИ дарыгери", en: "Ultrasound" },
