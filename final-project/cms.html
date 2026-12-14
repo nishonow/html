@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MercyMed Staff CMS</title>
+  <link rel="stylesheet" href="cms.css">
+</head>
+<body>
+<!--
+  MercyMed Staff CMS — Right-side draggable panel, container-isolated website preview (Desktop & Mobile),
+  round bottom-right FAB opener when hidden, and consistent 1.75px vector icons.
+-->
+<!-- PANEL START -->
+<div class="mmcms" id="mmcms">
+
+  <!-- Real MercyMed website inside an isolated responsive container -->
+  <div class="mmcms-stage" id="mmcmsStage">
+    <div class="mmcms-canvas" id="mmcmsCanvas">
+      <div class="mmcms-site" id="mmcmsSite"></div>
+    </div>
+  </div>
+
+  <!-- Draggable resize edge -->
+  <div class="mmcms-resizer" id="mmcmsResizer" title="Drag to resize · Double-click to reset"></div>
+
+  <!-- Right Side Panel -->
+  <div class="mmcms-panel" id="mmcmsPanel">
+
+    <div class="mmcms-head">
+      <div class="mmcms-head-left">
+        <h2 class="mmcms-title">MercyMed CMS</h2>
+        <p class="mmcms-mode" id="mmcmsMode">Loading…</p>
+      </div>
+      <div class="mmcms-head-actions">
+        <div class="mmcms-seg mmcms-device-seg">
+          <button type="button" class="mmcms-seg-btn is-on" id="mmcmsDevDesk" data-act="dev-desk" title="Desktop view"></button>
+          <button type="button" class="mmcms-seg-btn" id="mmcmsDevMob" data-act="dev-mob" title="Mobile view (390px)"></button>
+        </div>
+        <button type="button" class="mmcms-btn mmcms-btn-icon" id="mmcmsUndo" data-act="undo" disabled title="Undo"></button>
+        <button type="button" class="mmcms-btn mmcms-btn-icon" id="mmcmsHideBtn" data-act="hide" title="Hide editor"></button>
+        <a class="mmcms-btn mmcms-btn-icon" id="mmcmsExitBtn" href="?cms=0" title="Exit CMS"></a>
+      </div>
+    </div>
+
+    <!-- Optional staff password gate -->
+    <div class="mmcms-login mmcms-hide" id="mmcmsLogin">
+      <h3>Staff password</h3>
+      <p class="mmcms-hint">Enter the clinic staff password to unlock editing.</p>
+      <input type="password" class="mmcms-in" id="mmcmsPass" placeholder="Password">
+      <button type="button" class="mmcms-btn mmcms-btn-primary" data-act="login">Unlock</button>
+      <p class="mmcms-err mmcms-hide" id="mmcmsLoginErr"></p>
+    </div>
+
+    <div class="mmcms-main" id="mmcmsMain">
+      <div class="mmcms-scroll" id="mmcmsScroll">
+
+        <!-- 1. Ask AI in Plain English (Antigravity SDK) -->
+        <div class="mmcms-ai">
+          <div class="mmcms-ai-row">
+            <div class="mmcms-ai-label">
+              <span id="mmcmsAiIcon"></span>
+              <h3 class="mmcms-ai-title">Ask AI in Plain English</h3>
+            </div>
+            <button type="button" class="mmcms-btn mmcms-btn-primary mmcms-btn-sm" id="mmcmsAsk" data-act="ask">Ask AI</button>
+          </div>
+          <textarea class="mmcms-in mmcms-prompt" id="mmcmsPrompt" rows="2" placeholder="e.g. Set Saturday 10:00 to 14:00, or Add Dr. Timur as Dentist"></textarea>
+          <div class="mmcms-reply mmcms-hide" id="mmcmsReply"></div>
+        </div>
+
+        <!-- 2. Direct Editing Tabs (0 AI tokens, 8 Sections covering 100% of site data) -->
+        <div class="mmcms-tabs" id="mmcmsTabs">
+          <button type="button" class="mmcms-tab" data-act="tab" data-v="hours"></button>
+          <button type="button" class="mmcms-tab" data-act="tab" data-v="contact"></button>
+          <button type="button" class="mmcms-tab" data-act="tab" data-v="team"></button>
+          <button type="button" class="mmcms-tab" data-act="tab" data-v="services"></button>
+          <button type="button" class="mmcms-tab" data-act="tab" data-v="faq"></button>
+          <button type="button" class="mmcms-tab" data-act="tab" data-v="news"></button>
+          <button type="button" class="mmcms-tab" data-act="tab" data-v="plans"></button>
+          <button type="button" class="mmcms-tab" data-act="tab" data-v="promo"></button>
+        </div>
+
+        <div class="mmcms-section" id="mmcmsHours"></div>
+        <div class="mmcms-section mmcms-hide" id="mmcmsContact"></div>
+        <div class="mmcms-section mmcms-hide" id="mmcmsTeam"></div>
+        <div class="mmcms-section mmcms-hide" id="mmcmsServices"></div>
+        <div class="mmcms-section mmcms-hide" id="mmcmsFaq"></div>
+        <div class="mmcms-section mmcms-hide" id="mmcmsNews"></div>
+        <div class="mmcms-section mmcms-hide" id="mmcmsPlans"></div>
+        <div class="mmcms-section mmcms-hide" id="mmcmsPromo"></div>
+      </div>
+
+      <!-- Toast layer: zero-height Flexbox row that floats toasts above the footer (no position needed) -->
+      <div class="mmcms-toasts" id="mmcmsToasts" aria-live="polite"></div>
+
+      <!-- 3. Sticky Safety Footer (Restore, Cancel, Approve & Save in one row) -->
+      <div class="mmcms-foot" id="mmcmsFoot">
+        <div class="mmcms-changes mmcms-hide" id="mmcmsChanges"></div>
+        <div class="mmcms-foot-btns" id="mmcmsFootBtns">
+          <button type="button" class="mmcms-btn mmcms-btn-cancel" id="mmcmsRestore" data-act="restore" disabled title="Restore original site"></button>
+          <button type="button" class="mmcms-btn mmcms-btn-cancel" id="mmcmsCancel" data-act="cancel">Cancel</button>
+          <button type="button" class="mmcms-btn mmcms-btn-primary mmcms-btn-save" id="mmcmsSave" data-act="save"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Popup dialog layer: zero-height Flexbox slot whose child covers the sidebar (no position needed) -->
+    <div class="mmcms-modal-slot">
+      <div class="mmcms-modal mmcms-hide" id="mmcmsModal">
+        <div class="mmcms-dialog">
+          <span class="mmcms-dialog-icon" id="mmcmsModalIcon"></span>
+          <h3 class="mmcms-dialog-title">Restore the original site?</h3>
+          <p class="mmcms-dialog-text">This deletes every saved edit (hours, contact, team, services, FAQ, news, organisations and promo) and brings back the team's original website content. You cannot undo this.</p>
+          <div class="mmcms-dialog-btns">
+            <button type="button" class="mmcms-btn" id="mmcmsModalKeep" data-act="restore-no">Keep my edits</button>
+            <button type="button" class="mmcms-btn mmcms-btn-danger-solid" data-act="restore-yes">Restore original</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/*
+  MercyMed Staff CMS (0 AI tokens for all direct edits).
+  Uses <img> SVG data-URI icons (matching MercyMed's 1.75px stroke icons) to stay 100% inside Lessons 1-11 tags.
+*/
+(function () {
+  const LANG_CODES = ["en", "ru", "ky"];
+  const SPOKEN = [["ru", "Russian"], ["ky", "Kyrgyz"], ["en", "English"], ["de", "German"], ["fr", "French"], ["zh", "Chinese"], ["tr", "Turkish"]];
+  const DAY_PICKS = [
+    { en: "Saturday", ru: "Суббота", ky: "Ишемби" },
+    { en: "Sunday", ru: "Воскресенье", ky: "Жекшемби" },
+    { en: "Holidays", ru: "Праздники", ky: "Майрам күндөрү" },
+  ];
+
+  // Crisp 1.75px-stroke vector icons rendered via allowed <img> tags
+  const PATHS = {
+    edit: "<path d='M12 20h9'/><path d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'/>",
+    monitor: "<rect x='2' y='3' width='20' height='14' rx='2'/><path d='M8 21h8'/><path d='M12 17v4'/>",
+    phone: "<rect x='6' y='2' width='12' height='20' rx='2'/><path d='M12 18h.01'/>",
+    undo: "<path d='M3 7v6h6'/><path d='M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13'/>",
+    hide: "<rect x='3' y='3' width='18' height='18' rx='2'/><path d='M15 3v18'/><path d='m10 9 3 3-3 3'/>",
+    exit: "<path d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'/><path d='m16 17 5-5-5-5'/><path d='M21 12H9'/>",
+    sparkles: "<path d='m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z'/><path d='M19 3v4'/><path d='M17 5h4'/>",
+    clock: "<circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/>",
+    users: "<path d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/><circle cx='9' cy='7' r='4'/><path d='M22 21v-2a4 4 0 0 0-3-3.9'/><path d='M16 3.1a4 4 0 0 1 0 7.8'/>",
+    pulse: "<path d='M22 12h-4l-3 9L9 3l-3 9H2'/>",
+    help: "<circle cx='12' cy='12' r='9'/><path d='M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4'/><path d='M12 17h.01'/>",
+    pin: "<path d='M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z'/><circle cx='12' cy='10' r='3'/>",
+    news: "<path d='M4 22h14a2 2 0 0 0 2-2V4H8v16a2 2 0 0 1-4 0v-9h4'/><path d='M12 8h5'/><path d='M12 12h5'/>",
+    orgs: "<rect x='4' y='3' width='16' height='18' rx='2'/><path d='M9 8h1'/><path d='M14 8h1'/><path d='M9 12h1'/><path d='M14 12h1'/><path d='M10 21v-4h4v4'/>",
+    promo: "<path d='m3 11 18-5v12L3 13v-2Z'/><path d='M11.6 16.8a3 3 0 1 1-5.8-1.6'/>",
+    plus: "<path d='M12 5v14'/><path d='M5 12h14'/>",
+    globe: "<circle cx='12' cy='12' r='9'/><path d='M3 12h18'/><path d='M12 3a14 14 0 0 1 4 9 14 14 0 0 1-4 9 14 14 0 0 1-4-9 14 14 0 0 1 4-9Z'/>",
+    trash: "<path d='M3 6h18'/><path d='M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6'/><path d='M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/>",
+    up: "<path d='m18 15-6-6-6 6'/>",
+    down: "<path d='m6 9 6 6 6-6'/>",
+    check: "<path d='M20 6 9 17l-5-5'/>",
+    restore: "<path d='M3 12a9 9 0 1 0 9-9 9.7 9.7 0 0 0-6.7 2.7L3 8'/><path d='M3 3v5h5'/>",
+    alert: "<circle cx='12' cy='12' r='9'/><path d='M12 8v5'/><path d='M12 16h.01'/>",
+    close: "<path d='M18 6 6 18'/><path d='m6 6 12 12'/>",
+  };
+
+  function ic(name, color, cls) {
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='${color || "#3A3B3D"}' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'>${PATHS[name]}</svg>`;
+    return `<img class="${cls || "mmcms-ic"}" src="data:image/svg+xml,${encodeURIComponent(svg)}" alt="">`;
+  }
+
+  const DRAFT_KEY = "mmcmsDraftV5";
+  sessionStorage.removeItem("mmcmsDraft");
+  sessionStorage.removeItem("mmcmsDraftV4");
+
+  const S = {
+    saved: null,
+    draft: null,
+    history: [],
+    errors: {},
+    tab: "hours",
+    openDoc: null,
+    openSvc: null,
+    openFaq: null,
+    openNews: null,
+    openPlan: null,
+    showTrans: {},
+    mobile: false,
+    selected: null,
+    confirm: "",
+    busy: false,
+    live: false,
+    photos: [],
+    password: sessionStorage.getItem("mmcmsPass") || "",
+    newCount: 0,
+    lastLang: "",
+  };
+
+  const byId = (id) => document.getElementById(id);
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  const h = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const errP = (text) => `<p class="mmcms-err${text ? "" : " mmcms-hide"}">${h(text || "")}</p>`;
+  const lines = (text) => text.split("\n").map((t) => `<p>${h(t)}</p>`).join("");
+  function setErr(p, text) { if (!p) return; p.textContent = text; p.classList.toggle("mmcms-hide", !text); }
+
+  // Canonical key-order-independent comparison (prevents fake "10 doctors edited" diffs!)
+  function canon(v) {
+    if (Array.isArray(v)) return "[" + v.map(canon).join(",") + "]";
+    if (v && typeof v === "object") {
+      return "{" + Object.keys(v).sort().filter((k) => v[k] !== undefined).map((k) => JSON.stringify(k) + ":" + canon(v[k])).join(",") + "}";
+    }
+    return JSON.stringify(v);
+  }
+  const same = (a, b) => canon(a) === canon(b);
+
+  function pushUndo() {
+    if (!S.draft) return;
+    const snap = JSON.stringify(S.draft);
+    if (S.history.length && S.history[S.history.length - 1] === snap) return;
+    S.history.push(snap);
+    if (S.history.length > 20) S.history.shift();
+    byId("mmcmsUndo").disabled = false;
+  }
+
+  function undo() {
+    if (!S.history.length) return;
+    S.draft = normalize(JSON.parse(S.history.pop()));
+    byId("mmcmsUndo").disabled = !S.history.length;
+    renderPanel();
+    applyPreview();
+    setStatus("Undid last change.", "");
+  }
+
+  /* ---------- 1. Layout, Bottom-Right FAB Opener, Mobile Toggle & Draggable Edge ---------- */
+
+  function mountStaticIcons() {
+    byId("mmcmsDevDesk").innerHTML = ic("monitor", "#3A3B3D", "mmcms-ic-sm");
+    byId("mmcmsDevMob").innerHTML = ic("phone", "#636466", "mmcms-ic-sm");
+    byId("mmcmsUndo").innerHTML = ic("undo", "#3A3B3D");
+    byId("mmcmsHideBtn").innerHTML = ic("hide", "#3A3B3D");
+    byId("mmcmsExitBtn").innerHTML = ic("exit", "#636466");
+    byId("mmcmsAiIcon").innerHTML = ic("sparkles", "#F7941D");
+    byId("mmcmsModalIcon").innerHTML = ic("alert", "#D70015", "mmcms-ic-lg");
+    byId("mmcmsRestore").innerHTML = ic("restore", "#636466", "mmcms-ic-sm");
+    const tabMeta = [
+      ["hours", "clock", "Hours"], ["contact", "pin", "Contact"], ["team", "users", "Team"], ["services", "pulse", "Services"],
+      ["faq", "help", "FAQ"], ["news", "news", "News"], ["plans", "orgs", "Orgs"], ["promo", "promo", "Promo"],
+    ];
+    tabMeta.forEach(([v, icon, label]) => {
+      const btn = document.querySelector(`#mmcmsTabs [data-v="${v}"]`);
+      if (btn) btn.innerHTML = ic(icon, "#636466", "mmcms-ic-sm") + `<span>${label}</span>`;
+    });
+  }
+
+  async function ensureContainerIsolation() {
+    document.documentElement.style.scrollbarGutter = "auto";
+    const canvas = byId("mmcmsCanvas");
+    canvas.style.containerType = "inline-size";
+    canvas.style.transform = "translateZ(0)";
+    canvas.style.overflow = "hidden";
+    const link = document.querySelector('link[href*="css/styles.css"]');
+    if (!link || link.href.includes("cms=1")) return;
+    // Fallback if app.py wasn't restarted yet: adapt styles.css in-memory via adoptedStyleSheets
+    try {
+      const raw = await (await fetch("css/styles.css")).text();
+      let adapted = raw
+        .replace(/@media\s*(\([^)]*width[^)]*\))/g, "@container $1")
+        .replace(/:root\s*\{/g, ":root, #mmcmsSite {")
+        .replace(/(\d+(?:\.\d+)?)vw\b/g, "$1cqw")
+        .replace(/url\(\.\.\//g, "url(");
+      const curSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M12 4v16' stroke='%23F7941D' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M8 8l-4 4 4 4M16 8l4 4-4 4' fill='none' stroke='%233A3B3D' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
+      adapted = `html{scrollbar-gutter:auto;}\n.mmcms-resizer,body.mmcms-dragging{cursor:url("${curSvg}") 12 12,ew-resize;user-select:none;}\n.mmcms textarea{resize:none;}\n.mmcms :focus,.mmcms :focus-visible{outline:none;}\n.mmcms-scroll::-webkit-scrollbar{width:6px;}\n.mmcms-site{scrollbar-width:none;}\n.mmcms-site::-webkit-scrollbar{display:none;}\n` + adapted;
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(adapted);
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+      link.disabled = true;
+      refreshSiteLayout();
+    } catch (_) {}
+  }
+
+  function buildLayout() {
+    const root = byId("mmcms");
+    const site = byId("mmcmsSite");
+    Array.from(document.body.childNodes).forEach((node) => { if (node !== root) site.appendChild(node); });
+    document.body.classList.add("mmcms-on");
+    ensureContainerIsolation();
+
+    // Mount round Edit button right above #fabToggle (NOT above #fabMenu!) inside bottom-right #fab
+    const fab = site.querySelector("#fab");
+    const fabToggle = site.querySelector("#fabToggle");
+    const openBtn = document.createElement("button");
+    openBtn.type = "button";
+    openBtn.className = "mmcms-fab-btn";
+    openBtn.id = "mmcmsOpenBtn";
+    openBtn.title = "Edit website";
+    openBtn.innerHTML = ic("edit", "#3A3B3D", "mmcms-fab-ic");
+    openBtn.addEventListener("click", () => setPanelOpen(true));
+    if (fab && fabToggle) fab.insertBefore(openBtn, fabToggle);
+    else site.appendChild(openBtn);
+
+    mountStaticIcons();
+    const savedW = Number(sessionStorage.getItem("mmcmsW") || 0);
+    if (savedW >= 300 && savedW <= 680) byId("mmcmsPanel").style.width = savedW + "px";
+    setPanelOpen(window.innerWidth > 760);
+    setupResizer();
+  }
+
+  function refreshSiteLayout() {
+    requestAnimationFrame(() => {
+      if (typeof fitNav === "function") fitNav();
+      else window.dispatchEvent(new Event("resize"));
+      const hdr = document.querySelector("#mmcmsSite .header");
+      const canvas = byId("mmcmsCanvas");
+      if (hdr && canvas) {
+        if (canvas.clientWidth < 900) hdr.classList.add("is-compact", "is-ready");
+        if (document.body.classList.contains("nav-open")) {
+          document.documentElement.style.setProperty("--menu-top", `${Math.max(0, hdr.getBoundingClientRect().bottom)}px`);
+        }
+      }
+    });
+  }
+
+  function setPanelOpen(open) {
+    document.body.classList.toggle("mmcms-editing", open);
+    if (!open && S.mobile) setMobile(false);
+    refreshSiteLayout();
+  }
+
+  function setMobile(mob) {
+    S.mobile = mob;
+    document.body.classList.toggle("mmcms-mobile", mob);
+    byId("mmcmsDevDesk").classList.toggle("is-on", !mob);
+    byId("mmcmsDevMob").classList.toggle("is-on", mob);
+    byId("mmcmsDevDesk").innerHTML = ic("monitor", !mob ? "#3A3B3D" : "#636466", "mmcms-ic-sm");
+    byId("mmcmsDevMob").innerHTML = ic("phone", mob ? "#3A3B3D" : "#636466", "mmcms-ic-sm");
+    refreshSiteLayout();
+  }
+
+  function setupResizer() {
+    const handle = byId("mmcmsResizer");
+    const panelEl = byId("mmcmsPanel");
+    let dragging = false;
+
+    handle.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      document.body.classList.add("mmcms-dragging");
+      handle.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    handle.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const w = Math.max(300, Math.min(680, window.innerWidth - e.clientX));
+      panelEl.style.width = w + "px";
+      sessionStorage.setItem("mmcmsW", String(Math.round(w)));
+      refreshSiteLayout();
+    });
+    handle.addEventListener("pointerup", () => { dragging = false; document.body.classList.remove("mmcms-dragging"); });
+    handle.addEventListener("lostpointercapture", () => { dragging = false; document.body.classList.remove("mmcms-dragging"); });
+    handle.addEventListener("dblclick", () => {
+      panelEl.style.width = "390px";
+      sessionStorage.removeItem("mmcmsW");
+      refreshSiteLayout();
+    });
+  }
+
+  /* ---------- 2. Validators (mirror app.py, 0 AI tokens) ---------- */
+
+  function checkTime(value, allowEmpty) {
+    const text = String(value || "").trim();
+    if (!text) return allowEmpty ? ["", ""] : ["", "Time is missing. Use 24-hour HH:MM, e.g. 09:00."];
+    const m = text.match(/^(\d{1,2})[:.](\d{2})$/);
+    if (!m) return ["", `Blocked fake time '${text}'. Use 24-hour HH:MM, e.g. 09:00.`];
+    if (+m[1] > 23 || +m[2] > 59) return ["", `Blocked fake time '${text}'. Hours go 00–23, minutes 00–59.`];
+    return [m[1].padStart(2, "0") + ":" + m[2], ""];
+  }
+
+  function checkPrice(value) {
+    const raw = String(value ?? "").trim().replace(/[,\s]/g, "");
+    if (!raw) return [null, ""];
+    if (!/^-?\d+$/.test(raw)) return [null, `Blocked invalid price '${value}'. Enter a positive whole number in som.`];
+    const n = Number(raw);
+    if (n <= 0 || n > 500000) return [null, `Blocked invalid price '${value}'. Price must be 1–500,000 som.`];
+    return [n, ""];
+  }
+
+  function formatPrice(n) {
+    const enNum = n.toLocaleString("en-US");
+    const spNum = enNum.replace(/,/g, " ");
+    return { en: `from ${enNum} som`, ru: `от ${spNum} сом`, ky: `${spNum} сомдон` };
+  }
+
+  function extractPriceSom(svc) {
+    if (svc.price_som !== undefined && svc.price_som !== null && String(svc.price_som).trim() !== "") return String(svc.price_som);
+    const txt = svc.price && (svc.price.en || svc.price.ru || "");
+    const digits = String(txt || "").replace(/[^\d]/g, "");
+    return digits || "";
+  }
+
+  function rowError(row) {
+    if (!row.label.en.trim()) return "Give this row a name, e.g. 'Saturday'.";
+    if (row.closed) return "";
+    const [open, e1] = checkTime(row.open, false);
+    if (e1) return "Opens: " + e1;
+    const [close, e2] = checkTime(row.close, true);
+    if (e2) return "Closes: " + e2;
+    if (close && close <= open) return `Closing time ${close} must be later than opening time ${open}.`;
+    return "";
+  }
+
+  function doctorError(d) {
+    if (!d.name.en.trim()) return "Please add the doctor's name (English).";
+    if (!d.role.en.trim()) return "Please add a role, e.g. 'Pediatrician'.";
+    if (d.years !== "" && d.years !== undefined && d.years !== null) {
+      const y = Number(d.years);
+      if (!Number.isInteger(y) || y < 0 || y > 60) return "Years of experience must be 0–60.";
+    }
+    return "";
+  }
+
+  function serviceError(s) {
+    if (!s.en[0].trim()) return "Please add a service title (English).";
+    if (!s.en[1].trim()) return "Please add a short description (English).";
+    const [, pe] = checkPrice(s.price_som);
+    if (pe) return pe;
+    return "";
+  }
+
+  function faqError(f) {
+    if (!f.en[0].trim()) return "Please enter the question (English).";
+    if (!f.en[1].trim()) return "Please enter the answer (English).";
+    return "";
+  }
+
+  function promoError(p) {
+    if (/^(javascript|data|vbscript):/i.test(String(p.link || "").trim())) return `Blocked unsafe link '${p.link}'.`;
+    if (p.enabled && !p.en[0].trim()) return "Active announcement needs text (or hide it).";
+    return "";
+  }
+
+  function contactError(c) {
+    if (!String(c.phone || "").trim() || String(c.phone).replace(/\D/g, "").length < 6) return "Enter a valid phone number.";
+    const wa = String(c.whatsapp || "").replace(/\D/g, "");
+    if (wa.length < 8 || wa.length > 16) return "WhatsApp needs 8–16 digits (e.g. 996770231813).";
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(c.email || "").trim())) return "Enter a valid email address.";
+    if (!c.address.en.trim()) return "Short address (English) is required.";
+    const [, pe] = checkPrice(c.price_som);
+    if (pe) return pe;
+    return "";
+  }
+
+  function newsError(n) {
+    if (!n.en[0].trim() || !n.en[1].trim()) return "News title and text (English) are required.";
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(n.date || "").trim())) return "Date must be YYYY-MM-DD.";
+    return "";
+  }
+
+  function planError(p) {
+    if (!p.en[0].trim() || !p.en[1].trim()) return "Title and description (English) are required.";
+    return "";
+  }
+
+  function validateAll() {
+    S.errors = {};
+    S.draft.hours.forEach((r, i) => { const e = rowError(r); if (e) S.errors["h" + i] = e; });
+    if (!S.draft.hours.length) S.errors.h = "Keep at least one opening-hours row.";
+    const ce = contactError(S.draft.contact);
+    if (ce) S.errors.contact = ce;
+    S.draft.doctors.forEach((d, i) => { const e = doctorError(d); if (e) S.errors["d" + i] = e; });
+    S.draft.services.forEach((s, i) => { const e = serviceError(s); if (e) S.errors["s" + i] = e; });
+    S.draft.faq.forEach((f, i) => { const e = faqError(f); if (e) S.errors["f" + i] = e; });
+    S.draft.news.forEach((n, i) => { const e = newsError(n); if (e) S.errors["n" + i] = e; });
+    S.draft.plans.forEach((p, i) => { const e = planError(p); if (e) S.errors["p" + i] = e; });
+    const pe = promoError(S.draft.promo);
+    if (pe) S.errors.promo = pe;
+  }
+
+  /* ---------- 3. Live Preview & Auto-Sync with Website Language ---------- */
+
+  function tri(value) {
+    const v = value && typeof value === "object" ? value : { en: String(value || "") };
+    const out = {};
+    LANG_CODES.forEach((l) => { out[l] = String(v[l] || "").trim() ? String(v[l]) : String(v.en || ""); });
+    return out;
+  }
+
+  function hoursTexts(rows) {
+    const closedWord = { en: "closed", ru: "выходной", ky: "дем алыш" };
+    const shortText = { en: "Open from ", ru: "Открываемся в ", ky: "Саат " };
+    const first = rows.find((r) => !r.closed);
+    const short = {}, full = {};
+    LANG_CODES.forEach((l) => {
+      full[l] = rows.map((r) => {
+        const label = tri(r.label)[l];
+        if (r.closed) return `${label}: ${closedWord[l]}`;
+        const open = checkTime(r.open)[0] || r.open, close = checkTime(r.close, true)[0];
+        if (close) return `${label}: ${open}–${close}`;
+        return `${label}: ` + { en: "from " + open, ru: "с " + open, ky: open + "дөн" }[l];
+      }).join("\n");
+      if (!first) short[l] = closedWord[l][0].toUpperCase() + closedWord[l].slice(1);
+      else short[l] = shortText[l] + (checkTime(first.open)[0] || first.open) + (l === "ky" ? "дө ачылабыз" : "");
+    });
+    return [short, full];
+  }
+
+  function previewDoctor(d) {
+    const p = {
+      id: d.id,
+      name: tri(d.name.en.trim() ? d.name : { en: "New doctor" }),
+      role: tri(d.role.en.trim() ? d.role : { en: "Role" }),
+      langs: [...d.langs],
+      services: [...d.services],
+      intl: Boolean(d.intl),
+      photo: d.photo || "",
+    };
+    if (d.bio && d.bio.en.trim()) p.bio = tri(d.bio);
+    if (d.years !== "") p.years = Number(d.years) || 0;
+    if (d.rating !== null && d.rating !== undefined) p.rating = d.rating;
+    if (d.reviews !== null && d.reviews !== undefined) p.reviews = d.reviews;
+    return p;
+  }
+
+  function previewService(s) {
+    const p = { id: s.id, book: Boolean(s.book), icon: s.icon || "shield" };
+    LANG_CODES.forEach((l) => { p[l] = [s[l][0].trim() || s.en[0].trim() || "New service", s[l][1].trim() || s.en[1].trim() || ""]; });
+    if (s.audience && s.audience.en.trim()) p.audience = tri(s.audience);
+    const [num] = checkPrice(s.price_som);
+    if (num) p.price = formatPrice(num);
+    return p;
+  }
+
+  function previewFaq(f) {
+    const p = {};
+    LANG_CODES.forEach((l) => { p[l] = [f[l][0].trim() || f.en[0].trim() || "Question?", f[l][1].trim() || f.en[1].trim() || ""]; });
+    return p;
+  }
+
+  function previewPromo(pr) {
+    const p = { enabled: Boolean(pr.enabled), link: pr.link || "services.html" };
+    LANG_CODES.forEach((l) => { p[l] = [pr[l][0].trim() || pr.en[0].trim() || "", pr[l][1].trim() || pr.en[1].trim() || "Details"]; });
+    return p;
+  }
+
+  function previewContact(c) {
+    const out = {
+      phone: c.phone,
+      whatsapp: String(c.whatsapp || "").replace(/\D/g, ""),
+      email: c.email,
+      instagram: c.instagram,
+      gis: c.gis,
+      address: tri(c.address),
+      addressFull: tri(c.addressFull),
+    };
+    const [num] = checkPrice(c.price_som);
+    if (num) out.price = formatPrice(num);
+    return out;
+  }
+
+  function previewNews(n) {
+    const out = { id: n.id, date: n.date || "2026-10-20" };
+    if (n.image) out.image = n.image; else out.icon = n.icon || "news";
+    LANG_CODES.forEach((l) => { out[l] = [n[l][0].trim() || n.en[0].trim() || "News", n[l][1].trim() || n.en[1].trim() || ""]; });
+    return out;
+  }
+
+  function previewPlan(p) {
+    const out = { icon: p.icon || "building" };
+    LANG_CODES.forEach((l) => { out[l] = [p[l][0].trim() || p.en[0].trim() || "Plan", p[l][1].trim() || p.en[1].trim() || ""]; });
+    return out;
+  }
+
+  let previewTimer = 0;
+  function schedulePreview() { clearTimeout(previewTimer); previewTimer = setTimeout(applyPreview, 100); }
+
+  function applyPreview() {
+    const target = isDirty() ? S.draft : S.saved;
+    Object.assign(DATA.clinic, previewContact(target.contact));
+    const [short, full] = hoursTexts(target.hours);
+    if (isDirty() || S.hasSaved) { DATA.clinic.hours = short; DATA.clinic.hoursFull = full; }
+    else { DATA.clinic.hours = S.originalHours[0]; DATA.clinic.hoursFull = S.originalHours[1]; }
+    DATA.doctors.splice(0, DATA.doctors.length, ...target.doctors.map(previewDoctor));
+    DATA.services.splice(0, DATA.services.length, ...target.services.map(previewService));
+    DATA.faq.splice(0, DATA.faq.length, ...target.faq.map(previewFaq));
+    DATA.news.splice(0, DATA.news.length, ...target.news.map(previewNews));
+    DATA.plans.splice(0, DATA.plans.length, ...target.plans.map(previewPlan));
+    Object.assign(DATA.promo, previewPromo(target.promo));
+    applyLang(lang);
+    const promoBar = document.querySelector("#mmcmsSite #promo");
+    if (promoBar) promoBar.hidden = !DATA.promo.enabled;
+    document.querySelectorAll("#mmcmsSite .reveal").forEach((el) => el.classList.add("is-visible"));
+    markEditables();
+    renderFoot();
+  }
+
+  /* ---------- 4. Cool-Blue 3-State Editable Borders on Real Site ---------- */
+
+  const HOURS_BOXES = '#mmcmsSite [data-i18n="info_hours_v"], #mmcmsSite [data-i18n="c_hours_v"]';
+
+  function mark(box, sec, id) {
+    box.classList.add("mmcms-edit");
+    box.dataset.mmcmsSec = sec;
+    box.dataset.mmcmsId = id || "";
+    const sel = S.selected && S.selected.sec === sec && (!id || S.selected.id === id);
+    box.classList.toggle("mmcms-selected", Boolean(sel));
+  }
+
+  function markEditables() {
+    document.querySelectorAll(HOURS_BOXES).forEach((b) => mark(b, "hours", ""));
+    document.querySelectorAll('#mmcmsSite [data-i18n="info_address_v"], #mmcmsSite [data-i18n="c_address_v"], #mmcmsSite [data-i18n="info_price_v"], #mmcmsSite .way .js-phone').forEach((b) => {
+      mark(b, "contact", "");
+    });
+    document.querySelectorAll("#mmcmsSite .doctor").forEach((b) => {
+      const link = b.querySelector("[data-doctor]");
+      mark(b, "team", b.id || (link && link.dataset.doctor));
+    });
+    document.querySelectorAll("#mmcmsSite .founder, #mmcmsSite #teamMosaic a").forEach((b) => mark(b, "team", b.dataset.doctor));
+    document.querySelectorAll("#mmcmsSite #svcTiles li, #mmcmsSite #svcList li").forEach((b, i) => {
+      const svc = S.draft.services[i];
+      mark(b, "services", svc ? svc.id : "");
+    });
+    const svcPanel = document.querySelector("#mmcmsSite #svcPanel");
+    if (svcPanel) mark(svcPanel, "services", "");
+    document.querySelectorAll("#mmcmsSite #faqList .faq__item").forEach((b, i) => mark(b, "faq", String(i)));
+    const faqList = document.querySelector("#mmcmsSite #faqList");
+    if (faqList && !faqList.querySelector(".faq__item")) mark(faqList, "faq", "");
+    document.querySelectorAll("#mmcmsSite #newsList > *").forEach((b, i) => mark(b, "news", String(i)));
+    document.querySelectorAll("#mmcmsSite #plansList > *").forEach((b, i) => mark(b, "plans", String(i)));
+    const promo = document.querySelector("#mmcmsSite #promo");
+    if (promo) mark(promo, "promo", "");
+  }
+
+  function watchSite() {
+    let queued = false;
+    new MutationObserver(() => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        markEditables();
+        if (typeof lang === "string" && lang !== S.lastLang) {
+          S.lastLang = lang;
+          renderPanel();
+        }
+      });
+    }).observe(byId("mmcmsSite"), { childList: true, subtree: true });
+
+    new MutationObserver(() => {
+      if (typeof lang === "string" && lang !== S.lastLang) {
+        S.lastLang = lang;
+        renderPanel();
+      }
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  }
+
+  document.addEventListener("click", (e) => {
+    if (!document.body.classList.contains("mmcms-editing")) return;
+    const box = e.target.closest("#mmcmsSite .mmcms-edit");
+    if (!box) return;
+    e.preventDefault();
+    e.stopPropagation();
+    select(box.dataset.mmcmsSec, box.dataset.mmcmsId, false);
+  }, true);
+
+  function select(sec, id, scrollPage) {
+    S.selected = { sec, id: id || "" };
+    S.tab = sec;
+    if (sec === "team") { const i = S.draft.doctors.findIndex((d) => d.id === id); if (i >= 0) S.openDoc = i; }
+    if (sec === "services") { const i = S.draft.services.findIndex((s) => s.id === id); if (i >= 0) S.openSvc = i; }
+    if (sec === "faq" && id !== "") S.openFaq = Number(id);
+    if (sec === "news" && id !== "") S.openNews = Number(id);
+    if (sec === "plans" && id !== "") S.openPlan = Number(id);
+    setPanelOpen(true);
+    renderPanel();
+    markEditables();
+    const secMap = { hours: "mmcmsHours", contact: "mmcmsContact", team: "mmcmsTeam", services: "mmcmsServices", faq: "mmcmsFaq", news: "mmcmsNews", plans: "mmcmsPlans", promo: "mmcmsPromo" };
+    const secEl = byId(secMap[sec]);
+    const targetEl = (secEl && secEl.querySelector(".mmcms-doc.is-open")) || secEl;
+    if (targetEl) targetEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    if (scrollPage) {
+      const sel = `#mmcmsSite .mmcms-edit[data-mmcms-sec="${sec}"]` + (id ? `[data-mmcms-id="${CSS.escape(id)}"]` : "");
+      const onPage = document.querySelector(sel);
+      if (onPage) onPage.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+  }
+
+  /* ---------- 5. Active-Language Field Helpers ---------- */
+
+  function activeLang() { return LANG_CODES.includes(lang) ? lang : "en"; }
+  function otherLangs() { const cur = activeLang(); return LANG_CODES.filter((l) => l !== cur); }
+
+  function transToggle(key) {
+    const open = Boolean(S.showTrans[key]);
+    const others = otherLangs().map((l) => l.toUpperCase()).join("/");
+    return `<button type="button" class="mmcms-btn mmcms-btn-sm${open ? " mmcms-btn-active" : ""}" data-act="trans" data-v="${key}">${ic("globe", open ? "#B8520A" : "#636466", "mmcms-ic-sm")}<span>${others}</span></button>`;
+  }
+
+  function triField(obj, field, label, key, multi) {
+    const cur = activeLang();
+    const open = Boolean(S.showTrans[key]);
+    const main = multi
+      ? `<textarea class="mmcms-in" rows="2" data-f="${field}.${cur}">${h(obj[field][cur])}</textarea>`
+      : `<input class="mmcms-in" data-f="${field}.${cur}" value="${h(obj[field][cur])}">`;
+    const extra = open ? `<div class="mmcms-trans-box">` + otherLangs().map((l) => `
+      <div class="mmcms-line-nowrap"><span class="mmcms-code">${l.toUpperCase()}</span>${multi
+        ? `<textarea class="mmcms-in mmcms-grow" rows="2" data-f="${field}.${l}">${h(obj[field][l])}</textarea>`
+        : `<input class="mmcms-in mmcms-grow" data-f="${field}.${l}" value="${h(obj[field][l])}">`}</div>`).join("") + `</div>` : "";
+    return `<div class="mmcms-field"><p class="mmcms-label">${label} (${cur.toUpperCase()})</p>${main}${extra}</div>`;
+  }
+
+  function pairField(obj, idx, label, key, multi) {
+    const cur = activeLang();
+    const open = Boolean(S.showTrans[key]);
+    const main = multi
+      ? `<textarea class="mmcms-in" rows="2" data-f="${cur}.${idx}">${h(obj[cur][idx])}</textarea>`
+      : `<input class="mmcms-in" data-f="${cur}.${idx}" value="${h(obj[cur][idx])}">`;
+    const extra = open ? `<div class="mmcms-trans-box">` + otherLangs().map((l) => `
+      <div class="mmcms-line-nowrap"><span class="mmcms-code">${l.toUpperCase()}</span>${multi
+        ? `<textarea class="mmcms-in mmcms-grow" rows="2" data-f="${l}.${idx}">${h(obj[l][idx])}</textarea>`
+        : `<input class="mmcms-in mmcms-grow" data-f="${l}.${idx}" value="${h(obj[l][idx])}">`}</div>`).join("") + `</div>` : "";
+    return `<div class="mmcms-field"><p class="mmcms-label">${label} (${cur.toUpperCase()})</p>${main}${extra}</div>`;
+  }
+
+  /* ---------- 6. Section 1: Opening Hours (Compact, Zero Horizontal Overflow) ---------- */
+
+  function timeInput(field, value, placeholder, disabled) {
+    return `<input class="mmcms-in mmcms-in-time" data-f="${field}" value="${h(value)}" placeholder="${placeholder}" ${disabled ? "disabled" : ""} inputmode="numeric" maxlength="5">`;
+  }
+
+  function renderHours() {
+    const cur = activeLang();
+    const [, full] = hoursTexts(S.draft.hours);
+    const rows = S.draft.hours.map((r, i) => {
+      const tk = "h" + i;
+      const openTrans = Boolean(S.showTrans[tk]);
+      return `
+      <div class="mmcms-card${S.errors[tk] ? " has-error" : ""}" data-row="${i}">
+        <div class="mmcms-line-nowrap">
+          <input class="mmcms-in mmcms-grow" data-f="label.${cur}" value="${h(r.label[cur])}" placeholder="Day name, e.g. Saturday">
+          <button type="button" class="mmcms-btn mmcms-btn-sm${r.closed ? "" : " mmcms-btn-active"}" data-act="row-closed">${r.closed ? "Closed" : "Open"}</button>
+          <button type="button" class="mmcms-btn mmcms-btn-icon mmcms-btn-danger" data-act="row-del" title="Remove row">${ic("trash", "#D70015", "mmcms-ic-sm")}</button>
+        </div>
+        <div class="mmcms-line">
+          ${timeInput("open", r.open, "09:00", r.closed)}
+          <span class="mmcms-small">–</span>
+          ${timeInput("close", r.close, "—", r.closed)}
+          ${transToggle(tk)}
+        </div>
+        ${openTrans ? `<div class="mmcms-trans-box">` + otherLangs().map((l) => `
+          <div class="mmcms-line-nowrap"><span class="mmcms-code">${l.toUpperCase()}</span><input class="mmcms-in mmcms-grow" data-f="label.${l}" value="${h(r.label[l])}"></div>`).join("") + `</div>` : ""}
+        ${errP(S.errors[tk])}
+      </div>`;
+    }).join("");
+    byId("mmcmsHours").innerHTML = `
+      <div class="mmcms-sec-head">
+        <p class="mmcms-small">24-hour HH:MM (${cur.toUpperCase()})</p>
+        <button type="button" class="mmcms-btn mmcms-btn-sm" data-act="row-add" data-v="-1">${ic("plus", "#3A3B3D", "mmcms-ic-sm")}<span>Add row</span></button>
+      </div>
+      ${rows}${errP(S.errors.h)}
+      <div class="mmcms-chips">
+        ${DAY_PICKS.map((d, i) => `<button type="button" class="mmcms-btn mmcms-btn-sm" data-act="row-add" data-v="${i}">${ic("plus", "#636466", "mmcms-ic-sm")}<span>${h(d[cur])}</span></button>`).join("")}
+      </div>
+      <div class="mmcms-shows">
+        <p class="mmcms-small">Live preview (${cur.toUpperCase()}):</p>
+        <div class="mmcms-shows-text" id="mmcmsHoursText">${lines(full[cur])}</div>
+      </div>`;
+  }
+
+  /* ---------- 7. Section 2: Team Cards ---------- */
+
+  function photoHtml(d, cls) {
+    if (d.photo) return `<img class="${cls}" src="${h(d.photo)}" alt="">`;
+    const letters = (d.name.en || "?").replace(/^Dr\.?\s*/i, "").split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("");
+    return `<span class="${cls} mmcms-initials">${h(letters || "?")}</span>`;
+  }
+
+  function renderTeam() {
+    const cur = activeLang();
+    const services = S.draft.services.map((s) => [s.id, s[cur][0] || s.en[0] || s.id]);
+    const list = S.draft.doctors.map((d, i) => {
+      const open = S.openDoc === i, err = S.errors["d" + i], tk = "d" + i;
+      const head = `
+        <div class="mmcms-doc-head" data-act="doc-open">
+          ${photoHtml(d, "mmcms-thumb")}
+          <div class="mmcms-grow">
+            <p class="mmcms-doc-name">${h(d.name[cur] || d.name.en || "New doctor")}</p>
+            <p class="mmcms-small">${h(d.role[cur] || d.role.en || "No role yet")}</p>
+          </div>
+          ${ic(open ? "up" : "down", "#636466", "mmcms-ic-sm")}
+        </div>`;
+      if (!open) return `<div class="mmcms-doc${err ? " has-error" : ""}" data-doc="${i}">${head}${errP(err)}</div>`;
+      return `
+        <div class="mmcms-doc is-open${err ? " has-error" : ""}" data-doc="${i}">
+          ${head}
+          <div class="mmcms-doc-body">
+            <div class="mmcms-line">${transToggle(tk)}</div>
+            ${triField(d, "name", "Doctor name", tk)}
+            ${triField(d, "role", "Role / specialty", tk)}
+            ${triField(d, "bio", "Short bio", tk, true)}
+            <div class="mmcms-field"><p class="mmcms-label">Speaks</p><div class="mmcms-chips">
+              ${SPOKEN.map(([code, name]) => `<button type="button" class="mmcms-btn mmcms-btn-sm${d.langs.includes(code) ? " mmcms-btn-active" : ""}" data-act="doc-lang" data-v="${code}">${name}</button>`).join("")}
+            </div></div>
+            <div class="mmcms-field"><p class="mmcms-label">Departments</p><div class="mmcms-chips">
+              ${services.map(([id, name]) => `<button type="button" class="mmcms-btn mmcms-btn-sm${d.services.includes(id) ? " mmcms-btn-active" : ""}" data-act="doc-svc" data-v="${h(id)}">${h(name)}</button>`).join("")}
+            </div></div>
+            <div class="mmcms-line">
+              <div class="mmcms-field"><p class="mmcms-label">Years</p>
+                <input class="mmcms-in mmcms-in-num" data-f="years" value="${h(d.years)}" placeholder="—" inputmode="numeric" maxlength="2"></div>
+              <div class="mmcms-field"><p class="mmcms-label">International</p>
+                <button type="button" class="mmcms-btn mmcms-btn-sm${d.intl ? " mmcms-btn-active" : ""}" data-act="doc-intl">${d.intl ? "Yes" : "No"}</button></div>
+            </div>
+            <div class="mmcms-field"><p class="mmcms-label">Photo</p><div class="mmcms-photos">
+              <button type="button" class="mmcms-photo-pick${!d.photo ? " is-on" : ""}" data-act="doc-photo" data-v="">${photoHtml({ name: d.name, photo: "" }, "mmcms-photo")}</button>
+              ${S.photos.map((p) => `<button type="button" class="mmcms-photo-pick${d.photo === p ? " is-on" : ""}" data-act="doc-photo" data-v="${h(p)}"><img class="mmcms-photo" src="${h(p)}" alt=""></button>`).join("")}
+            </div></div>
+            ${errP(err)}
+            <div class="mmcms-line">
+              <button type="button" class="mmcms-btn mmcms-btn-icon" data-act="doc-up" ${i === 0 ? "disabled" : ""} title="Move up">${ic("up", "#3A3B3D", "mmcms-ic-sm")}</button>
+              <button type="button" class="mmcms-btn mmcms-btn-icon" data-act="doc-down" ${i === S.draft.doctors.length - 1 ? "disabled" : ""} title="Move down">${ic("down", "#3A3B3D", "mmcms-ic-sm")}</button>
+              <button type="button" class="mmcms-btn mmcms-btn-sm" data-act="doc-translate" ${S.live ? "" : "disabled"}>${ic("sparkles", "#F7941D", "mmcms-ic-sm")}<span>Translate</span></button>
+              <button type="button" class="mmcms-btn mmcms-btn-sm mmcms-btn-danger" data-act="doc-del">${ic("trash", "#D70015", "mmcms-ic-sm")}<span>${S.confirm === "doc-del" + i ? "Confirm?" : "Remove"}</span></button>
+            </div>
+          </div>
+        </div>`;
+    }).join("");
+    byId("mmcmsTeam").innerHTML = `
+      <div class="mmcms-sec-head">
+        <p class="mmcms-small">${S.draft.doctors.length} doctors (${cur.toUpperCase()})</p>
+        <button type="button" class="mmcms-btn mmcms-btn-sm" data-act="doc-add">${ic("plus", "#3A3B3D", "mmcms-ic-sm")}<span>Add doctor</span></button>
+      </div>${list}`;
+  }
+
+  /* ---------- 8. Section 3: Services & Prices ---------- */
+
+  function renderServices() {
+    const cur = activeLang();
+    const list = S.draft.services.map((s, i) => {
+      const open = S.openSvc === i, err = S.errors["s" + i], tk = "s" + i;
+      const [num] = checkPrice(s.price_som);
+      const priceLabel = num ? formatPrice(num)[cur] : "No price";
+      const head = `
+        <div class="mmcms-doc-head" data-act="svc-open">
+          <div class="mmcms-grow">
+            <p class="mmcms-doc-name">${h(s[cur][0] || s.en[0] || "New service")}</p>
+            <p class="mmcms-small">${h(priceLabel)}</p>
+          </div>
+          ${ic(open ? "up" : "down", "#636466", "mmcms-ic-sm")}
+        </div>`;
+      if (!open) return `<div class="mmcms-doc${err ? " has-error" : ""}" data-svc="${i}">${head}${errP(err)}</div>`;
+      return `
+        <div class="mmcms-doc is-open${err ? " has-error" : ""}" data-svc="${i}">
+          ${head}
+          <div class="mmcms-doc-body">
+            <div class="mmcms-line">${transToggle(tk)}</div>
+            ${pairField(s, 0, "Service title", tk)}
+            ${pairField(s, 1, "Description", tk, true)}
+            <div class="mmcms-line">
+              <div class="mmcms-field mmcms-grow"><p class="mmcms-label">Price (som)</p>
+                <input class="mmcms-in" data-f="price_som" value="${h(s.price_som)}" placeholder="e.g. 1750" inputmode="numeric"></div>
+              <div class="mmcms-field"><p class="mmcms-label">Bookable</p>
+                <button type="button" class="mmcms-btn mmcms-btn-sm${s.book ? " mmcms-btn-active" : ""}" data-act="svc-book">${s.book ? "Yes" : "No"}</button></div>
+            </div>
+            ${triField(s, "audience", "Audience", tk)}
+            ${errP(err)}
+            <div class="mmcms-line">
+              <button type="button" class="mmcms-btn mmcms-btn-icon" data-act="svc-up" ${i === 0 ? "disabled" : ""} title="Move up">${ic("up", "#3A3B3D", "mmcms-ic-sm")}</button>
+              <button type="button" class="mmcms-btn mmcms-btn-icon" data-act="svc-down" ${i === S.draft.services.length - 1 ? "disabled" : ""} title="Move down">${ic("down", "#3A3B3D", "mmcms-ic-sm")}</button>
+              <button type="button" class="mmcms-btn mmcms-btn-sm mmcms-btn-danger" data-act="svc-del">${ic("trash", "#D70015", "mmcms-ic-sm")}<span>${S.confirm === "svc-del" + i ? "Confirm?" : "Remove"}</span></button>
+            </div>
+          </div>
+        </div>`;
+    }).join("");
+    byId("mmcmsServices").innerHTML = `
+      <div class="mmcms-sec-head">
+        <p class="mmcms-small">${S.draft.services.length} services (${cur.toUpperCase()})</p>
+        <button type="button" class="mmcms-btn mmcms-btn-sm" data-act="svc-add">${ic("plus", "#3A3B3D", "mmcms-ic-sm")}<span>Add service</span></button>
+      </div>${list}`;
+  }
+
+  /* ---------- 9. Section 4: FAQ ---------- */
+
+  function renderFaq() {
+    const cur = activeLang();
+    const list = S.draft.faq.map((f, i) => {
+      const open = S.openFaq === i, err = S.errors["f" + i], tk = "f" + i;
+      const head = `
+        <div class="mmcms-doc-head" data-act="faq-open">
+          <div class="mmcms-grow">
+            <p class="mmcms-doc-name">${h(f[cur][0] || f.en[0] || "New question")}</p>
+            <p class="mmcms-small">${h((f[cur][1] || f.en[1] || "").slice(0, 56))}…</p>
+          </div>
+          ${ic(open ? "up" : "down", "#636466", "mmcms-ic-sm")}
+        </div>`;
+      if (!open) return `<div class="mmcms-doc${err ? " has-error" : ""}" data-faq="${i}">${head}${errP(err)}</div>`;
+      return `
+        <div class="mmcms-doc is-open${err ? " has-error" : ""}" data-faq="${i}">
+          ${head}
+          <div class="mmcms-doc-body">
+            <div class="mmcms-line">${transToggle(tk)}</div>
+            ${pairField(f, 0, "Question", tk)}
+            ${pairField(f, 1, "Answer", tk, true)}
+            ${errP(err)}
+            <div class="mmcms-line">
+              <button type="button" class="mmcms-btn mmcms-btn-icon" data-act="faq-up" ${i === 0 ? "disabled" : ""} title="Move up">${ic("up", "#3A3B3D", "mmcms-ic-sm")}</button>
+              <button type="button" class="mmcms-btn mmcms-btn-icon" data-act="faq-down" ${i === S.draft.faq.length - 1 ? "disabled" : ""} title="Move down">${ic("down", "#3A3B3D", "mmcms-ic-sm")}</button>
+              <button type="button" class="mmcms-btn mmcms-btn-sm mmcms-btn-danger" data-act="faq-del">${ic("trash", "#D70015", "mmcms-ic-sm")}<span>${S.confirm === "faq-del" + i ? "Confirm?" : "Remove"}</span></button>
+            </div>
+          </div>
+        </div>`;
+    }).join("");
+    byId("mmcmsFaq").innerHTML = `
+      <div class="mmcms-sec-head">
+        <p class="mmcms-small">${S.draft.faq.length} questions (${cur.toUpperCase()})</p>
+        <button type="button" class="mmcms-btn mmcms-btn-sm" data-act="faq-add">${ic("plus", "#3A3B3D", "mmcms-ic-sm")}<span>Add FAQ</span></button>
+      </div>${list}`;
+  }
+
+  /* ---------- 10. Section 5: Announcement / Promo Banner ---------- */
+
+  function renderPromo() {
+    const p = S.draft.promo, err = S.errors.promo, tk = "promo";
+    byId("mmcmsPromo").innerHTML = `
+      <div class="mmcms-card${err ? " has-error" : ""}" data-promo="1">
+        <div class="mmcms-line">
+          <span class="mmcms-label mmcms-grow">Top announcement banner</span>
+          <button type="button" class="mmcms-btn mmcms-btn-sm${p.enabled ? " mmcms-btn-active" : ""}" data-act="promo-toggle">${p.enabled ? "Visible" : "Hidden"}</button>
+        </div>
+        <div class="mmcms-line">${transToggle(tk)}</div>
+        ${pairField(p, 0, "Banner text", tk)}
+        ${pairField(p, 1, "Button label", tk)}
+        <div class="mmcms-field">
+          <p class="mmcms-label">Link</p>
+          <input class="mmcms-in" data-f="link" value="${h(p.link)}" placeholder="services.html#lab">
+        </div>
+        ${errP(err)}
+      </div>`;
+  }
+
+  /* ---------- 10b. Section 2: Contact Info, Section 6: News, Section 7: Organisations ---------- */
+
+  function renderContact() {
+    const c = S.draft.contact, err = S.errors.contact, tk = "contact";
+    byId("mmcmsContact").innerHTML = `
+      <div class="mmcms-card${err ? " has-error" : ""}" data-contact="1">
+        <div class="mmcms-field"><p class="mmcms-label">Phone number</p>
+          <input class="mmcms-in" data-f="phone" value="${h(c.phone)}" placeholder="+996 770 231 813"></div>
+        <div class="mmcms-field"><p class="mmcms-label">WhatsApp digits (country code + number)</p>
+          <input class="mmcms-in" data-f="whatsapp" value="${h(c.whatsapp)}" placeholder="996770231813" inputmode="numeric"></div>
+        <div class="mmcms-field"><p class="mmcms-label">Email</p>
+          <input class="mmcms-in" data-f="email" value="${h(c.email)}" placeholder="medicalcenter@mercymed.kg"></div>
+        <div class="mmcms-line">
+          <div class="mmcms-field mmcms-grow"><p class="mmcms-label">Instagram handle</p>
+            <input class="mmcms-in" data-f="instagram" value="${h(c.instagram)}" placeholder="mercymed.kg"></div>
+          <div class="mmcms-field"><p class="mmcms-label">Base price (som)</p>
+            <input class="mmcms-in mmcms-in-num" data-f="price_som" value="${h(c.price_som)}" placeholder="1750" inputmode="numeric"></div>
+        </div>
+        <div class="mmcms-line">${transToggle(tk)}</div>
+        ${triField(c, "address", "Short address (topbar & footer)", tk)}
+        ${triField(c, "addressFull", "Full address (Contact page)", tk, true)}
+        ${errP(err)}
+      </div>`;
+  }
+
+  function renderNews() {
+    const cur = activeLang();
+    const list = S.draft.news.map((n, i) => {
+      const open = S.openNews === i, err = S.errors["n" + i], tk = "n" + i;
+      const head = `
+        <div class="mmcms-doc-head" data-act="news-open">
+          <div class="mmcms-grow">
+            <p class="mmcms-doc-name">${h(n[cur][0] || n.en[0] || "New update")}</p>
+            <p class="mmcms-small">${h(n.date)}</p>
+          </div>
+          ${ic(open ? "up" : "down", "#636466", "mmcms-ic-sm")}
+        </div>`;
+      if (!open) return `<div class="mmcms-doc${err ? " has-error" : ""}" data-news="${i}">${head}${errP(err)}</div>`;
+      return `
+        <div class="mmcms-doc is-open${err ? " has-error" : ""}" data-news="${i}">
+          ${head}
+          <div class="mmcms-doc-body">
+            <div class="mmcms-line">${transToggle(tk)}</div>
+            <div class="mmcms-field"><p class="mmcms-label">Date (YYYY-MM-DD)</p>
+              <input class="mmcms-in" data-f="date" value="${h(n.date)}" placeholder="2026-12-14"></div>
+            ${pairField(n, 0, "Headline", tk)}
+            ${pairField(n, 1, "Article text", tk, true)}
+            ${errP(err)}
+            <div class="mmcms-line">
+              <button type="button" class="mmcms-btn mmcms-btn-icon" data-act="news-up" ${i === 0 ? "disabled" : ""}>${ic("up", "#3A3B3D", "mmcms-ic-sm")}</button>
+              <button type="button" class="mmcms-btn mmcms-btn-icon" data-act="news-down" ${i === S.draft.news.length - 1 ? "disabled" : ""}>${ic("down", "#3A3B3D", "mmcms-ic-sm")}</button>
+              <button type="button" class="mmcms-btn mmcms-btn-sm mmcms-btn-danger" data-act="news-del">${ic("trash", "#D70015", "mmcms-ic-sm")}<span>${S.confirm === "news-del" + i ? "Confirm?" : "Remove"}</span></button>
+            </div>
+          </div>
+        </div>`;
+    }).join("");
+    byId("mmcmsNews").innerHTML = `
+      <div class="mmcms-sec-head">
+        <p class="mmcms-small">${S.draft.news.length} updates (${cur.toUpperCase()})</p>
+        <button type="button" class="mmcms-btn mmcms-btn-sm" data-act="news-add">${ic("plus", "#3A3B3D", "mmcms-ic-sm")}<span>Add update</span></button>
+      </div>${list}`;
+  }
+
+  function renderPlans() {
+    const cur = activeLang();
+    const list = S.draft.plans.map((p, i) => {
+      const open = S.openPlan === i, err = S.errors["p" + i], tk = "p" + i;
+      const head = `
+        <div class="mmcms-doc-head" data-act="plan-open">
+          <div class="mmcms-grow">
+            <p class="mmcms-doc-name">${h(p[cur][0] || p.en[0] || "New card")}</p>
+            <p class="mmcms-small">${h((p[cur][1] || p.en[1] || "").slice(0, 52))}…</p>
+          </div>
+          ${ic(open ? "up" : "down", "#636466", "mmcms-ic-sm")}
+        </div>`;
+      if (!open) return `<div class="mmcms-doc${err ? " has-error" : ""}" data-plan="${i}">${head}${errP(err)}</div>`;
+      return `
+        <div class="mmcms-doc is-open${err ? " has-error" : ""}" data-plan="${i}">
+          ${head}
+          <div class="mmcms-doc-body">
+            <div class="mmcms-line">${transToggle(tk)}</div>
+            ${pairField(p, 0, "Organisation group", tk)}
+            ${pairField(p, 1, "Description", tk, true)}
+            ${errP(err)}
+            <div class="mmcms-line">
+              <button type="button" class="mmcms-btn mmcms-btn-icon" data-act="plan-up" ${i === 0 ? "disabled" : ""}>${ic("up", "#3A3B3D", "mmcms-ic-sm")}</button>
+              <button type="button" class="mmcms-btn mmcms-btn-icon" data-act="plan-down" ${i === S.draft.plans.length - 1 ? "disabled" : ""}>${ic("down", "#3A3B3D", "mmcms-ic-sm")}</button>
+              <button type="button" class="mmcms-btn mmcms-btn-sm mmcms-btn-danger" data-act="plan-del">${ic("trash", "#D70015", "mmcms-ic-sm")}<span>${S.confirm === "plan-del" + i ? "Confirm?" : "Remove"}</span></button>
+            </div>
+          </div>
+        </div>`;
+    }).join("");
+    byId("mmcmsPlans").innerHTML = `
+      <div class="mmcms-sec-head">
+        <p class="mmcms-small">${S.draft.plans.length} cards (${cur.toUpperCase()})</p>
+        <button type="button" class="mmcms-btn mmcms-btn-sm" data-act="plan-add">${ic("plus", "#3A3B3D", "mmcms-ic-sm")}<span>Add card</span></button>
+      </div>${list}`;
+  }
+
+  /* ---------- 11. Footer: Preview Summary + Approve & Save ---------- */
+
+  function isDirty() { return !same(S.draft, S.saved); }
+
+  function changeList() {
+    const out = [];
+    const rowText = (r) => r.closed ? "closed" : r.close ? `${r.open}–${r.close}` : `from ${r.open}`;
+    S.draft.hours.forEach((r) => {
+      const old = S.saved.hours.find((o) => o.label.en === r.label.en);
+      if (!old) out.push(`New hours: ${r.label.en || "(unnamed)"} ${rowText(r)}`);
+      else if (!same(old, r)) out.push(`Hours: ${r.label.en} ${rowText(r)}`);
+    });
+    S.saved.hours.forEach((o) => { if (!S.draft.hours.some((r) => r.label.en === o.label.en)) out.push(`Removed hours: ${o.label.en}`); });
+    S.draft.doctors.forEach((d) => {
+      const old = S.saved.doctors.find((o) => o.id === d.id);
+      if (!old) out.push(`New doctor: ${d.name.en || "New doctor"}`);
+      else if (!same(old, d)) out.push(`Edited doctor: ${d.name.en}`);
+    });
+    S.saved.doctors.forEach((o) => { if (!S.draft.doctors.some((d) => d.id === o.id)) out.push(`Removed doctor: ${o.name.en}`); });
+    S.draft.services.forEach((s) => {
+      const old = S.saved.services.find((o) => o.id === s.id);
+      if (!old) out.push(`New service: ${s.en[0] || "New service"}`);
+      else if (!same(old, s)) out.push(`Edited service: ${s.en[0]}`);
+    });
+    S.saved.services.forEach((o) => { if (!S.draft.services.some((s) => s.id === o.id)) out.push(`Removed service: ${o.en[0]}`); });
+    if (!same(S.draft.contact, S.saved.contact)) out.push("Contact details updated");
+    if (!same(S.draft.faq, S.saved.faq)) out.push(`FAQ updated (${S.draft.faq.length} items)`);
+    if (!same(S.draft.news, S.saved.news)) out.push(`News updated (${S.draft.news.length} items)`);
+    if (!same(S.draft.plans, S.saved.plans)) out.push(`Organisations updated (${S.draft.plans.length} cards)`);
+    if (!same(S.draft.promo, S.saved.promo)) out.push(S.draft.promo.enabled ? `Promo: ${S.draft.promo.en[0]}` : "Promo hidden");
+    if (!out.length && isDirty()) out.push("Item order changed");
+    return out;
+  }
+
+  function renderFoot() {
+    const list = isDirty() ? changeList() : [];
+    const errorCount = Object.keys(S.errors).length;
+    const chBox = byId("mmcmsChanges");
+    chBox.innerHTML = list.length
+      ? `<p class="mmcms-changes-title">Preview · ${list.length} unsaved change${list.length > 1 ? "s" : ""}</p><ul>${list.map((c) => `<li>${h(c)}</li>`).join("")}</ul>`
+      : "";
+    chBox.classList.toggle("mmcms-hide", !list.length);
+    chBox.classList.toggle("is-dirty", list.length > 0);
+    if (list.length) sessionStorage.setItem(DRAFT_KEY, JSON.stringify(S.draft));
+    else sessionStorage.removeItem(DRAFT_KEY);
+    const disabled = !list.length || errorCount > 0 || S.busy;
+    byId("mmcmsSave").disabled = disabled;
+    byId("mmcmsCancel").disabled = !list.length || S.busy;
+    byId("mmcmsSave").innerHTML = errorCount
+      ? `<span>Fix ${errorCount} issue${errorCount > 1 ? "s" : ""}</span>`
+      : ic("check", disabled ? "#A1A1A6" : "#3A3B3D") + "<span>Approve &amp; Save</span>";
+    const restoreBtn = byId("mmcmsRestore");
+    if (restoreBtn) {
+      restoreBtn.disabled = !S.hasSaved || S.busy;
+      restoreBtn.classList.toggle("mmcms-btn-danger", S.confirm === "restore");
+      restoreBtn.innerHTML = ic("restore", S.confirm === "restore" ? "#D70015" : "#636466", "mmcms-ic-sm");
+    }
+    byId("mmcmsChanges").classList.toggle("is-dirty", list.length > 0);
+    const hoursText = byId("mmcmsHoursText");
+    if (hoursText) hoursText.innerHTML = lines(hoursTexts(S.draft.hours)[1][activeLang()]);
+  }
+
+  /* ---------- Toasts: stacked above the footer, auto-dismiss, errors stay longer ---------- */
+
+  function showToast(html, kind, ms, id) {
+    const box = byId("mmcmsToasts");
+    if (id) { const old = byId(id); if (old) old.remove(); }
+    const el = document.createElement("div");
+    el.className = "mmcms-toast" + (kind ? " is-" + kind : "");
+    if (id) el.id = id;
+    el.innerHTML = html;
+    box.appendChild(el);
+    while (box.children.length > 3) box.removeChild(box.firstChild);
+    if (ms) setTimeout(() => el.remove(), ms);
+    return el;
+  }
+
+  function setStatus(text, kind) {
+    if (!text) return;
+    const icon = kind === "ok" ? ic("check", "#166534") : kind === "err" ? ic("alert", "#D70015") : ic("sparkles", "#F7941D");
+    showToast(
+      `${icon}<span class="mmcms-grow">${h(text)}</span><button type="button" class="mmcms-toast-x" data-act="toast-x" title="Dismiss">${ic("close", "#636466", "mmcms-ic-sm")}</button>`,
+      kind,
+      kind === "err" ? 7000 : 3500
+    );
+  }
+
+  function openRestoreModal() {
+    byId("mmcmsModal").classList.remove("mmcms-hide");
+    const keep = byId("mmcmsModalKeep");
+    if (keep) keep.focus();
+  }
+
+  function closeModal() {
+    byId("mmcmsModal").classList.add("mmcms-hide");
+    S.confirm = "";
+    renderFoot();
+  }
+
+  function renderPanel() {
+    validateAll();
+    document.querySelectorAll("#mmcmsPanel .mmcms-tab").forEach((b) => {
+      const on = b.dataset.v === S.tab;
+      b.classList.toggle("is-on", on);
+      const iconMap = { hours: "clock", contact: "pin", team: "users", services: "pulse", faq: "help", news: "news", plans: "orgs", promo: "promo" };
+      const labelMap = { hours: "Hours", contact: "Contact", team: "Team", services: "Services", faq: "FAQ", news: "News", plans: "Orgs", promo: "Promo" };
+      b.innerHTML = ic(iconMap[b.dataset.v], on ? "#F7941D" : "#636466", "mmcms-ic-sm") + `<span>${labelMap[b.dataset.v]}</span>`;
+    });
+    byId("mmcmsHours").classList.toggle("mmcms-hide", S.tab !== "hours");
+    byId("mmcmsContact").classList.toggle("mmcms-hide", S.tab !== "contact");
+    byId("mmcmsTeam").classList.toggle("mmcms-hide", S.tab !== "team");
+    byId("mmcmsServices").classList.toggle("mmcms-hide", S.tab !== "services");
+    byId("mmcmsFaq").classList.toggle("mmcms-hide", S.tab !== "faq");
+    byId("mmcmsNews").classList.toggle("mmcms-hide", S.tab !== "news");
+    byId("mmcmsPlans").classList.toggle("mmcms-hide", S.tab !== "plans");
+    byId("mmcmsPromo").classList.toggle("mmcms-hide", S.tab !== "promo");
+    renderHours();
+    renderContact();
+    renderTeam();
+    renderServices();
+    renderFaq();
+    renderNews();
+    renderPlans();
+    renderPromo();
+    renderFoot();
+  }
+
+  function refreshErrors() {
+    validateAll();
+    document.querySelectorAll("#mmcmsPanel [data-row]").forEach((el) => {
+      const e = S.errors["h" + el.dataset.row] || "";
+      el.classList.toggle("has-error", Boolean(e));
+      setErr(el.querySelector(".mmcms-err"), e);
+    });
+    document.querySelectorAll("#mmcmsPanel [data-doc]").forEach((el) => {
+      const e = S.errors["d" + el.dataset.doc] || "";
+      el.classList.toggle("has-error", Boolean(e));
+      setErr(el.querySelector(":scope > .mmcms-err, .mmcms-doc-body > .mmcms-err"), e);
+    });
+    document.querySelectorAll("#mmcmsPanel [data-svc]").forEach((el) => {
+      const e = S.errors["s" + el.dataset.svc] || "";
+      el.classList.toggle("has-error", Boolean(e));
+      setErr(el.querySelector(":scope > .mmcms-err, .mmcms-doc-body > .mmcms-err"), e);
+    });
+    document.querySelectorAll("#mmcmsPanel [data-faq]").forEach((el) => {
+      const e = S.errors["f" + el.dataset.faq] || "";
+      el.classList.toggle("has-error", Boolean(e));
+      setErr(el.querySelector(":scope > .mmcms-err, .mmcms-doc-body > .mmcms-err"), e);
+    });
+    const ct = document.querySelector("#mmcmsPanel [data-contact]");
+    if (ct) { const e = S.errors.contact || ""; ct.classList.toggle("has-error", Boolean(e)); setErr(ct.querySelector(".mmcms-err"), e); }
+    document.querySelectorAll("#mmcmsPanel [data-news]").forEach((el) => {
+      const e = S.errors["n" + el.dataset.news] || "";
+      el.classList.toggle("has-error", Boolean(e));
+      setErr(el.querySelector(":scope > .mmcms-err, .mmcms-doc-body > .mmcms-err"), e);
+    });
+    document.querySelectorAll("#mmcmsPanel [data-plan]").forEach((el) => {
+      const e = S.errors["p" + el.dataset.plan] || "";
+      el.classList.toggle("has-error", Boolean(e));
+      setErr(el.querySelector(":scope > .mmcms-err, .mmcms-doc-body > .mmcms-err"), e);
+    });
+    const pr = document.querySelector("#mmcmsPanel [data-promo]");
+    if (pr) {
+      const e = S.errors.promo || "";
+      pr.classList.toggle("has-error", Boolean(e));
+      setErr(pr.querySelector(".mmcms-err"), e);
+    }
+  }
+
+  /* ---------- 12. Fixed-Schema Normalization (Zero Fake Diffs!) ---------- */
+
+  async function api(path, body) {
+    const res = await fetch(path, {
+      method: body ? "POST" : "GET",
+      headers: { "Content-Type": "application/json", "X-CMS-Password": S.password },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const data = await res.json().catch(() => ({ ok: false, error: "The server did not answer." }));
+    if (res.status === 401) showLogin("Wrong or missing password.");
+    return data;
+  }
+
+  function normalizeDoctor(d) {
+    const hasBio = d.bio && (typeof d.bio === "string" ? d.bio.trim() : Object.values(d.bio).some((v) => String(v || "").trim()));
+    return {
+      id: String(d.id || "doctor"),
+      name: tri(d.name),
+      role: tri(d.role),
+      bio: hasBio ? tri(d.bio) : { en: "", ru: "", ky: "" },
+      langs: Array.isArray(d.langs) ? d.langs.map((l) => String(l).toLowerCase()) : [],
+      services: Array.isArray(d.services) ? d.services.map(String) : [],
+      intl: Boolean(d.intl),
+      photo: String(d.photo || ""),
+      years: d.years !== undefined && d.years !== null && d.years !== "" && d.years !== 0 && d.years !== "0" ? String(d.years) : "",
+      rating: typeof d.rating === "number" ? d.rating : null,
+      reviews: typeof d.reviews === "number" ? d.reviews : null,
+    };
+  }
+
+  function normalizeService(s) {
+    const hasAud = s.audience && (typeof s.audience === "string" ? s.audience.trim() : Object.values(s.audience).some((v) => String(v || "").trim()));
+    const out = {
+      id: String(s.id || "service"),
+      book: s.book !== false,
+      icon: String(s.icon || "shield"),
+      audience: hasAud ? tri(s.audience) : { en: "", ru: "", ky: "" },
+      price_som: extractPriceSom(s),
+    };
+    LANG_CODES.forEach((l) => {
+      const pair = Array.isArray(s[l]) ? s[l] : (Array.isArray(s.en) ? s.en : ["", ""]);
+      out[l] = [String(pair[0] || ""), String(pair[1] || "")];
+    });
+    return out;
+  }
+
+  function normalizeFaq(f) {
+    const out = {};
+    LANG_CODES.forEach((l) => {
+      const pair = Array.isArray(f[l]) ? f[l] : (Array.isArray(f.en) ? f.en : ["", ""]);
+      out[l] = [String(pair[0] || ""), String(pair[1] || "")];
+    });
+    return out;
+  }
+
+  function normalizePromo(p) {
+    const src = p || { enabled: false, link: "services.html", en: ["", "Details"], ru: ["", "Подробнее"], ky: ["", "Толугураак"] };
+    const out = { enabled: Boolean(src.enabled), link: String(src.link || "services.html") };
+    LANG_CODES.forEach((l) => {
+      const pair = Array.isArray(src[l]) ? src[l] : (Array.isArray(src.en) ? src.en : ["", "Details"]);
+      out[l] = [String(pair[0] || ""), String(pair[1] || "Details")];
+    });
+    return out;
+  }
+
+  function normalizeContact(c) {
+    const src = c || {};
+    return {
+      phone: String(src.phone || "+996 770 231 813"),
+      whatsapp: String(src.whatsapp || "996770231813").replace(/\D/g, ""),
+      email: String(src.email || "medicalcenter@mercymed.kg"),
+      instagram: String(src.instagram || "mercymed.kg").replace(/^@/, ""),
+      gis: String(src.gis || "https://2gis.kg/bishkek/firm/70000001080819179"),
+      address: tri(src.address),
+      addressFull: tri(src.addressFull || src.address),
+      price_som: extractPriceSom(src),
+    };
+  }
+
+  function normalizeNewsItem(n) {
+    const out = {
+      id: String(n.id || "news"),
+      date: String(n.date || "2026-10-20"),
+      icon: String(n.icon || "news"),
+      image: String(n.image || ""),
+    };
+    LANG_CODES.forEach((l) => {
+      const pair = Array.isArray(n[l]) ? n[l] : (Array.isArray(n.en) ? n.en : ["", ""]);
+      out[l] = [String(pair[0] || ""), String(pair[1] || "")];
+    });
+    return out;
+  }
+
+  function normalizePlanItem(p) {
+    const out = { icon: String(p.icon || "building") };
+    LANG_CODES.forEach((l) => {
+      const pair = Array.isArray(p[l]) ? p[l] : (Array.isArray(p.en) ? p.en : ["", ""]);
+      out[l] = [String(pair[0] || ""), String(pair[1] || "")];
+    });
+    return out;
+  }
+
+  function normalize(content) {
+    return {
+      hours: content.hours.map((r) => ({ label: tri(r.label), open: String(r.open || ""), close: String(r.close || ""), closed: Boolean(r.closed) })),
+      contact: normalizeContact(content.contact),
+      doctors: (content.doctors || []).map(normalizeDoctor),
+      services: (content.services || []).map(normalizeService),
+      faq: (content.faq || []).map(normalizeFaq),
+      news: (content.news || []).map(normalizeNewsItem),
+      plans: (content.plans || []).map(normalizePlanItem),
+      promo: normalizePromo(content.promo),
+    };
+  }
+
+  function toServer(content) {
+    return {
+      hours: content.hours,
+      contact: content.contact,
+      doctors: content.doctors.map((d) => {
+        const out = { id: d.id, name: d.name, role: d.role, langs: d.langs, services: d.services, intl: d.intl, photo: d.photo };
+        if (d.bio.en.trim()) out.bio = d.bio;
+        if (d.years !== "") out.years = Number(d.years);
+        if (d.rating !== null) out.rating = d.rating;
+        if (d.reviews !== null) out.reviews = d.reviews;
+        return out;
+      }),
+      services: content.services.map((s) => {
+        const out = { id: s.id, book: s.book, icon: s.icon, en: s.en, ru: s.ru, ky: s.ky, price_som: s.price_som };
+        if (s.audience && s.audience.en.trim()) out.audience = s.audience;
+        return out;
+      }),
+      faq: content.faq,
+      news: content.news,
+      plans: content.plans,
+      promo: content.promo,
+    };
+  }
+
+  async function askAI(prompt) {
+    prompt = prompt.trim();
+    if (!prompt || S.busy) return;
+    validateAll();
+    if (Object.keys(S.errors).length) {
+      showReply(false, "Fix the red errors in the form first.", []);
+      return;
+    }
+    S.busy = true;
+    byId("mmcmsAsk").disabled = true;
+    byId("mmcmsAsk").textContent = "Thinking…";
+    showReply(null, S.live ? "Reading your request…" : "Offline rules running…", []);
+    renderFoot();
+    const res = await api("/api/ai", { prompt, draft: toServer(S.draft) });
+    S.busy = false;
+    byId("mmcmsAsk").disabled = false;
+    byId("mmcmsAsk").textContent = "Ask AI";
+    if (res.draft && res.changes && res.changes.length) {
+      pushUndo();
+      S.draft = normalize(res.draft);
+      if (res.changes.some((c) => /contact/i.test(c))) S.tab = "contact";
+      else if (res.changes.some((c) => /news/i.test(c))) S.tab = "news";
+      else if (res.changes.some((c) => /organisation/i.test(c))) S.tab = "plans";
+      else if (res.changes.some((c) => /service/i.test(c))) S.tab = "services";
+      else if (res.changes.some((c) => /faq/i.test(c))) S.tab = "faq";
+      else if (res.changes.some((c) => /announcement|promo/i.test(c))) S.tab = "promo";
+      else if (res.changes.some((c) => /team card/i.test(c))) S.tab = "team";
+      else if (res.changes.some((c) => /hours/i.test(c))) S.tab = "hours";
+      renderPanel();
+      applyPreview();
+    }
+    const tierNote = res.model
+      ? (res.tier === "paid" ? `${res.model} (Backup · ${res.paidRemaining}/${res.paidLimit} left)` : `${res.model} (Free)`)
+      : "";
+    showReply(res.ok && !/^ERROR/.test(res.reply || ""), res.reply || res.error || "Something went wrong.", res.changes || [], tierNote);
+    renderFoot();
+  }
+
+  function showReply(ok, text, changes, tierNote) {
+    const box = byId("mmcmsReply");
+    box.classList.remove("mmcms-hide", "is-ok", "is-err");
+    if (ok === true) box.classList.add("is-ok");
+    if (ok === false) box.classList.add("is-err");
+    box.innerHTML = `<p>${h(text.replace(/ERROR:\s*/g, ""))}</p>`
+      + (changes.length ? `<ul>${changes.map((c) => `<li>${h(c)}</li>`).join("")}</ul>` : "")
+      + (tierNote ? `<p class="mmcms-small">${h(tierNote)}</p>` : "");
+  }
+
+  async function save() {
+    if (S.busy) return;
+    S.busy = true;
+    renderFoot();
+    const res = await api("/api/save", toServer(S.draft));
+    S.busy = false;
+    if (!res.ok) { setStatus(res.error || "Could not save.", "err"); renderFoot(); return; }
+    S.saved = normalize(res.content);
+    S.draft = clone(S.saved);
+    S.history = [];
+    byId("mmcmsUndo").disabled = true;
+    sessionStorage.removeItem(DRAFT_KEY);
+    S.hasSaved = true;
+    S.openDoc = S.openSvc = S.openFaq = S.openNews = S.openPlan = null;
+    renderPanel();
+    applyPreview();
+    setStatus("Saved to live website.", "ok");
+  }
+
+  function cancel() {
+    pushUndo();
+    S.draft = clone(S.saved);
+    sessionStorage.removeItem(DRAFT_KEY);
+    S.confirm = "";
+    renderPanel();
+    applyPreview();
+    setStatus("Changes discarded.", "");
+  }
+
+  function showLogin(message) {
+    byId("mmcmsLogin").classList.remove("mmcms-hide");
+    byId("mmcmsMain").classList.add("mmcms-hide");
+    setErr(byId("mmcmsLoginErr"), message || "");
+  }
+
+  /* ---------- 13. Events ---------- */
+
+  byId("mmcmsSite").addEventListener("scroll", () => {
+    const hdr = document.querySelector("#mmcmsSite .header");
+    if (!hdr) return;
+    hdr.classList.toggle("is-scrolled", byId("mmcmsSite").scrollTop > 8);
+    if (document.body.classList.contains("nav-open")) {
+      document.documentElement.style.setProperty("--menu-top", `${Math.max(0, hdr.getBoundingClientRect().bottom)}px`);
+    }
+  }, { passive: true });
+
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-lang]")) setTimeout(() => { S.lastLang = activeLang(); renderPanel(); }, 20);
+  });
+
+  const panel = byId("mmcmsPanel");
+  let typingSaved = false;
+  // The site hides its floating button while an input has focus (for phone keyboards).
+  // Inputs inside the CMS sidebar must not trigger that, so their focus events stop here.
+  panel.addEventListener("focusin", (e) => { typingSaved = false; e.stopPropagation(); });
+  panel.addEventListener("focusout", (e) => e.stopPropagation());
+
+  panel.addEventListener("input", (e) => {
+    if (e.target.tagName === "TEXTAREA") {
+      e.target.style.height = "auto";
+      e.target.style.height = Math.min(200, e.target.scrollHeight + 2) + "px";
+    }
+    const field = e.target.dataset.f;
+    if (!field) return;
+    if (!typingSaved) { pushUndo(); typingSaved = true; }
+    const rowEl = e.target.closest("[data-row]");
+    const ctEl = e.target.closest("[data-contact]");
+    const docEl = e.target.closest("[data-doc]");
+    const svcEl = e.target.closest("[data-svc]");
+    const faqEl = e.target.closest("[data-faq]");
+    const newsEl = e.target.closest("[data-news]");
+    const planEl = e.target.closest("[data-plan]");
+    const prEl = e.target.closest("[data-promo]");
+    const [key, sub] = field.split(".");
+    if (rowEl) {
+      const item = S.draft.hours[+rowEl.dataset.row];
+      if (sub) { item[key][sub] = e.target.value; if (sub !== "en" && !item[key].en) item[key].en = e.target.value; }
+      else item[key] = e.target.value;
+    } else if (ctEl) {
+      if (sub) { S.draft.contact[key][sub] = e.target.value; if (sub !== "en" && !S.draft.contact[key].en) S.draft.contact[key].en = e.target.value; }
+      else S.draft.contact[key] = e.target.value;
+    } else if (docEl) {
+      const item = S.draft.doctors[+docEl.dataset.doc];
+      if (sub) { item[key][sub] = e.target.value; if (sub !== "en" && !item[key].en) item[key].en = e.target.value; }
+      else item[key] = e.target.value;
+      if (key === "name" || key === "role") {
+        const cur = activeLang();
+        docEl.querySelector(key === "name" ? ".mmcms-doc-name" : ".mmcms-doc-head .mmcms-small").textContent = item[key][cur] || item[key].en || "";
+      }
+    } else if (svcEl) {
+      const item = S.draft.services[+svcEl.dataset.svc];
+      if (sub !== undefined) {
+        item[key][isNaN(+sub) ? sub : +sub] = e.target.value;
+        if (key === activeLang() && sub === "0") svcEl.querySelector(".mmcms-doc-name").textContent = e.target.value || "New service";
+      } else item[key] = e.target.value;
+    } else if (faqEl) {
+      const item = S.draft.faq[+faqEl.dataset.faq];
+      item[key][+sub] = e.target.value;
+      if (key === activeLang() && sub === "0") faqEl.querySelector(".mmcms-doc-name").textContent = e.target.value || "New question";
+    } else if (newsEl) {
+      const item = S.draft.news[+newsEl.dataset.news];
+      if (sub !== undefined) {
+        item[key][+sub] = e.target.value;
+        if (key === activeLang() && sub === "0") newsEl.querySelector(".mmcms-doc-name").textContent = e.target.value || "New update";
+      } else item[key] = e.target.value;
+    } else if (planEl) {
+      const item = S.draft.plans[+planEl.dataset.plan];
+      item[key][+sub] = e.target.value;
+      if (key === activeLang() && sub === "0") planEl.querySelector(".mmcms-doc-name").textContent = e.target.value || "New card";
+    } else if (prEl) {
+      if (sub !== undefined) S.draft.promo[key][+sub] = e.target.value; else S.draft.promo[key] = e.target.value;
+    } else return;
+    refreshErrors();
+    schedulePreview();
+    renderFoot();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !byId("mmcmsModal").classList.contains("mmcms-hide")) closeModal();
+  });
+
+  panel.addEventListener("keydown", (e) => {
+    if (e.target.id === "mmcmsPrompt" && e.key === "Enter" && !e.shiftKey) { e.preventDefault(); askAI(e.target.value); }
+    if (e.target.id === "mmcmsPass" && e.key === "Enter") login();
+  });
+
+  async function login() {
+    S.password = byId("mmcmsPass").value;
+    const res = await api("/api/login", {});
+    if (!res.ok) return;
+    sessionStorage.setItem("mmcmsPass", S.password);
+    byId("mmcmsLogin").classList.add("mmcms-hide");
+    byId("mmcmsMain").classList.remove("mmcms-hide");
+  }
+
+  panel.addEventListener("click", (e) => {
+    if (e.target.id === "mmcmsModal") { closeModal(); return; }
+    const btn = e.target.closest("[data-act]");
+    if (!btn || btn.disabled) return;
+    const act = btn.dataset.act, v = btn.dataset.v;
+    const rowEl = btn.closest("[data-row]"), docEl = btn.closest("[data-doc]");
+    const svcEl = btn.closest("[data-svc]"), faqEl = btn.closest("[data-faq]");
+    const newsEl = btn.closest("[data-news]"), planEl = btn.closest("[data-plan]");
+    const ri = rowEl ? +rowEl.dataset.row : -1, di = docEl ? +docEl.dataset.doc : -1;
+    const si = svcEl ? +svcEl.dataset.svc : -1, fi = faqEl ? +faqEl.dataset.faq : -1;
+    const ni = newsEl ? +newsEl.dataset.news : -1, pi = planEl ? +planEl.dataset.plan : -1;
+    const doc = di >= 0 ? S.draft.doctors[di] : null;
+    const svc = si >= 0 ? S.draft.services[si] : null;
+    const wasConfirm = S.confirm;
+    S.confirm = "";
+    let changed = true;
+
+    if (act === "dev-desk") { setMobile(false); return; }
+    if (act === "dev-mob") { setMobile(true); return; }
+    if (act === "hide") { setPanelOpen(false); return; }
+    if (act === "undo") { undo(); return; }
+    if (act === "trans") { S.showTrans[v] = !S.showTrans[v]; renderPanel(); return; }
+    if (act === "tab") { S.tab = v; changed = false; }
+    else if (act === "ask") { askAI(byId("mmcmsPrompt").value); return; }
+    else if (act === "login") { login(); return; }
+    else if (act === "save") { save(); return; }
+    else if (act === "cancel") { cancel(); return; }
+    else if (act === "restore") {
+      S.confirm = "restore";
+      openRestoreModal();
+      renderFoot();
+      return;
+    }
+    else if (act === "restore-no") { closeModal(); return; }
+    else if (act === "toast-x") { const t = btn.closest(".mmcms-toast"); if (t) t.remove(); return; }
+    else if (act === "restore-yes") {
+      sessionStorage.removeItem(DRAFT_KEY);
+      api("/api/restore", {}).then((res) => { if (res.ok) location.reload(); });
+      return;
+    }
+    else {
+      pushUndo();
+      if (act === "row-add") {
+        const pick = DAY_PICKS[+v];
+        S.draft.hours.push({ label: pick ? { ...pick } : { en: "", ru: "", ky: "" }, open: "09:00", close: "", closed: false });
+      }
+      else if (act === "row-del") S.draft.hours.splice(ri, 1);
+      else if (act === "row-closed") S.draft.hours[ri].closed = !S.draft.hours[ri].closed;
+      else if (act === "doc-open") {
+        S.history.pop();
+        const opening = S.openDoc !== di;
+        S.openDoc = opening ? di : null;
+        S.selected = opening ? { sec: "team", id: doc.id } : null;
+        renderPanel(); markEditables();
+        if (opening) select("team", doc.id, true);
+        return;
+      }
+      else if (act === "doc-add") {
+        S.newCount += 1;
+        S.draft.doctors.push(normalizeDoctor({ id: "new-" + S.newCount, name: {}, role: {}, langs: ["ru", "ky"], services: [] }));
+        S.openDoc = S.draft.doctors.length - 1;
+      }
+      else if (act === "doc-del") {
+        if (wasConfirm !== "doc-del" + di) { S.history.pop(); S.confirm = "doc-del" + di; renderPanel(); return; }
+        S.draft.doctors.splice(di, 1); S.openDoc = null;
+      }
+      else if (act === "doc-up" || act === "doc-down") {
+        const to = act === "doc-up" ? di - 1 : di + 1;
+        S.draft.doctors.splice(to, 0, S.draft.doctors.splice(di, 1)[0]); S.openDoc = to;
+      }
+      else if (act === "doc-lang") doc.langs = doc.langs.includes(v) ? doc.langs.filter((x) => x !== v) : doc.langs.concat(v);
+      else if (act === "doc-svc") doc.services = doc.services.includes(v) ? doc.services.filter((x) => x !== v) : doc.services.concat(v);
+      else if (act === "doc-intl") doc.intl = !doc.intl;
+      else if (act === "doc-photo") doc.photo = v;
+      else if (act === "doc-translate") {
+        S.history.pop();
+        askAI(`Translate the team card of "${doc.name.en}" into Russian and Kyrgyz: name, role and bio. Keep English as-is.`);
+        return;
+      }
+      else if (act === "svc-open") { S.history.pop(); S.openSvc = S.openSvc === si ? null : si; changed = false; }
+      else if (act === "svc-add") {
+        S.newCount += 1;
+        S.draft.services.push(normalizeService({ id: "new-" + S.newCount, en: ["", ""], ru: ["", ""], ky: ["", ""], book: true }));
+        S.openSvc = S.draft.services.length - 1;
+      }
+      else if (act === "svc-book") svc.book = !svc.book;
+      else if (act === "svc-del") {
+        if (wasConfirm !== "svc-del" + si) { S.history.pop(); S.confirm = "svc-del" + si; renderPanel(); return; }
+        S.draft.services.splice(si, 1); S.openSvc = null;
+      }
+      else if (act === "svc-up" || act === "svc-down") {
+        const to = act === "svc-up" ? si - 1 : si + 1;
+        S.draft.services.splice(to, 0, S.draft.services.splice(si, 1)[0]); S.openSvc = to;
+      }
+      else if (act === "faq-open") { S.history.pop(); S.openFaq = S.openFaq === fi ? null : fi; changed = false; }
+      else if (act === "faq-add") {
+        S.draft.faq.push(normalizeFaq({ en: ["", ""], ru: ["", ""], ky: ["", ""] }));
+        S.openFaq = S.draft.faq.length - 1;
+      }
+      else if (act === "faq-del") {
+        if (wasConfirm !== "faq-del" + fi) { S.history.pop(); S.confirm = "faq-del" + fi; renderPanel(); return; }
+        S.draft.faq.splice(fi, 1); S.openFaq = null;
+      }
+      else if (act === "faq-up" || act === "faq-down") {
+        const to = act === "faq-up" ? fi - 1 : fi + 1;
+        S.draft.faq.splice(to, 0, S.draft.faq.splice(fi, 1)[0]); S.openFaq = to;
+      }
+      else if (act === "news-open") { S.history.pop(); S.openNews = S.openNews === ni ? null : ni; changed = false; }
+      else if (act === "news-add") {
+        S.newCount += 1;
+        const today = new Date().toISOString().slice(0, 10);
+        S.draft.news.unshift(normalizeNewsItem({ id: "new-" + S.newCount, date: today, en: ["", ""], ru: ["", ""], ky: ["", ""] }));
+        S.openNews = 0;
+      }
+      else if (act === "news-del") {
+        if (wasConfirm !== "news-del" + ni) { S.history.pop(); S.confirm = "news-del" + ni; renderPanel(); return; }
+        S.draft.news.splice(ni, 1); S.openNews = null;
+      }
+      else if (act === "news-up" || act === "news-down") {
+        const to = act === "news-up" ? ni - 1 : ni + 1;
+        S.draft.news.splice(to, 0, S.draft.news.splice(ni, 1)[0]); S.openNews = to;
+      }
+      else if (act === "plan-open") { S.history.pop(); S.openPlan = S.openPlan === pi ? null : pi; changed = false; }
+      else if (act === "plan-add") {
+        S.draft.plans.push(normalizePlanItem({ icon: "building", en: ["", ""], ru: ["", ""], ky: ["", ""] }));
+        S.openPlan = S.draft.plans.length - 1;
+      }
+      else if (act === "plan-del") {
+        if (wasConfirm !== "plan-del" + pi) { S.history.pop(); S.confirm = "plan-del" + pi; renderPanel(); return; }
+        S.draft.plans.splice(pi, 1); S.openPlan = null;
+      }
+      else if (act === "plan-up" || act === "plan-down") {
+        const to = act === "plan-up" ? pi - 1 : pi + 1;
+        S.draft.plans.splice(to, 0, S.draft.plans.splice(pi, 1)[0]); S.openPlan = to;
+      }
+      else if (act === "promo-toggle") S.draft.promo.enabled = !S.draft.promo.enabled;
+    }
+
+    renderPanel();
+    if (changed) applyPreview();
+  });
+
+  /* ---------- 14. Start ---------- */
+
+  async function start() {
+    buildLayout();
+    S.lastLang = activeLang();
+    S.originalHours = [DATA.clinic.hours, DATA.clinic.hoursFull];
+    const info = await api("/api/content");
+    S.live = info.mode === "live";
+    S.photos = info.photos || [];
+    S.hasSaved = Boolean(info.hasSaved);
+    byId("mmcmsMode").textContent = S.live ? "Live AI · Free 3.1 → Backup 2.5" : "Offline · 0 AI tokens";
+    S.saved = normalize({
+      hours: info.hours,
+      contact: clone(DATA.clinic),
+      doctors: clone(DATA.doctors),
+      services: clone(DATA.services),
+      faq: clone(DATA.faq),
+      news: clone(DATA.news),
+      plans: clone(DATA.plans),
+      promo: clone(DATA.promo),
+    });
+    let restored = null;
+    try { restored = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null"); } catch (_) {}
+    S.draft = restored && restored.hours && restored.contact && restored.doctors && restored.services && restored.faq && restored.news && restored.plans && restored.promo
+      ? normalize(restored) : clone(S.saved);
+    if (info.needsPassword && !S.password) showLogin("");
+    renderPanel();
+    if (isDirty()) applyPreview();
+    markEditables();
+    watchSite();
+    refreshSiteLayout();
+  }
+
+  start();
+})();
+</script>
+</div>
+<!-- PANEL END -->
+</body>
+</html>

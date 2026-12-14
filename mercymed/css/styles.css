@@ -841,19 +841,20 @@ a.svc__doctors:hover { color: var(--text); text-decoration: none; }
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 36px;
-  padding: 0 14px;
+  min-height: 36px;
+  padding: 8px 14px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--white);
-  font: 400 var(--t-small)/1 var(--font);
+  font: 400 var(--t-small)/1.2 var(--font);
   color: var(--text);
+  white-space: nowrap;
   cursor: pointer;
   transition: border-color .2s, background-color .2s;
 }
 .copy:hover { border-color: var(--accent); background: #FFFBF5; text-decoration: none; }
 .copy.is-done { border-color: #2E9E5B; color: #1F7A44; }
-.copy .icon--btn { width: 16px; height: 16px; }
+.copy .icon--btn { width: 16px; height: 16px; flex-shrink: 0; }
 #contact .actions { margin-top: 32px; }
 .online { display: grid; margin-top: 40px; border-top: 1px solid var(--line); }
 .online h2 { padding: 24px 0 8px; font-size: var(--t-h3); }

@@ -18,7 +18,7 @@
   // language: a dropdown that shows the current flag and code; the list has the full native names
   const LANGS = [["ru", "ru", "Русский"], ["ky", "kg", "Кыргызча"], ["en", "en", "English"]];
   const langMenu = (id) => `
-      <div class="lang" data-lang-box>
+      <div class="lang" data-lang-box translate="no">
         <button type="button" class="lang__toggle" aria-haspopup="true" aria-expanded="false" aria-controls="${id}">
           <span class="flag"><img class="lang__flag" src="img/flags/ru.svg" alt="" width="21" height="15"></span>
           <span class="lang__code">RU</span>

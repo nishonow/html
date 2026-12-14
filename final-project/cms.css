@@ -1,0 +1,903 @@
+/*
+  MercyMed Staff CMS — Matching MercyMed's exact palette, icons & typography.
+  Strict Lessons 1-11 CSS only: Flexbox, Box Model, colors, fonts, :hover, @media, border-radius, overflow-y.
+  MercyMed palette:
+    #FFFFFF white   #F5F5F7 light grey   #3A3B3D text   #636466 muted   #D2D2D7 border
+    #F7941D orange  #EE8710 orange hover #FEF1DF tint   #B8520A link    #D70015 error
+*/
+
+/* ---------- 1. Shell: Website Stage + Draggable Edge + Right Panel ---------- */
+
+body.mmcms-on {
+  display: flex;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: hidden;
+  background: #FFFFFF;
+}
+
+.mmcms {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  font-family: "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: #3A3B3D;
+}
+
+.mmcms-stage {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  justify-content: center;
+  background: #F5F5F7;
+}
+
+.mmcms-canvas {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  height: 100vh;
+  overflow-y: hidden;
+  background: #FFFFFF;
+}
+
+/* Mobile 390px preview inside the stage */
+.mmcms-editing.mmcms-mobile .mmcms-canvas {
+  flex: 0;
+  width: 390px;
+  min-width: 390px;
+  max-width: 100%;
+  border-left: 1px solid #D2D2D7;
+  border-right: 1px solid #D2D2D7;
+}
+
+.mmcms-site {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  background: #FFFFFF;
+}
+
+/* Draggable left edge of the right sidebar (clean hairline, highlights orange on hover/drag) */
+.mmcms-resizer {
+  display: none;
+  width: 6px;
+  flex-shrink: 0;
+  background: #FFFFFF;
+  border-left: 1px solid #E6E6EA;
+  cursor: ew-resize;
+}
+
+.mmcms-resizer:hover,
+.mmcms-dragging .mmcms-resizer {
+  background: #FEF1DF;
+  border-left: 2px solid #F7941D;
+}
+
+.mmcms-editing .mmcms-resizer {
+  display: block;
+}
+
+/* Right sidebar */
+.mmcms-panel {
+  display: none;
+  flex-direction: column;
+  width: 390px;
+  min-width: 300px;
+  max-width: 680px;
+  flex-shrink: 0;
+  background: #FFFFFF;
+}
+
+.mmcms-editing .mmcms-panel {
+  display: flex;
+}
+
+/* Round floating Edit button placed inside MercyMed's bottom-right #fab when panel is hidden */
+.mmcms-fab-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  border: 1px solid #D2D2D7;
+  border-radius: 50%;
+  background: #FFFFFF;
+  cursor: pointer;
+}
+
+.mmcms-fab-btn:hover {
+  border-color: #F7941D;
+  background: #FEF1DF;
+}
+
+.mmcms-editing .mmcms-fab-btn {
+  display: none;
+}
+
+.mmcms-fab-ic {
+  width: 24px;
+  height: 24px;
+}
+
+.mmcms-hide {
+  display: none;
+}
+
+/* ---------- 2. Vector Icons (1.75px stroke matching MercyMed) ---------- */
+
+.mmcms-ic {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.mmcms-ic-sm {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+/* ---------- 3. Cool-Blue 3-State Editable Borders on the Real Website ---------- */
+
+.mmcms-editing .mmcms-edit {
+  border: 2px dashed #93C5FD;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.mmcms-editing [data-mmcms-sec="hours"] {
+  padding: 2px 6px;
+}
+
+.mmcms-editing .mmcms-edit:hover {
+  border: 2px dashed #2563EB;
+  background-color: #EFF6FF;
+}
+
+.mmcms-editing .mmcms-edit.mmcms-selected {
+  border: 3px solid #2563EB;
+}
+
+/* ---------- 4. Sidebar Header ---------- */
+
+.mmcms-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  background: #FFFFFF;
+  border-bottom: 1px solid #E6E6EA;
+}
+
+.mmcms-head-left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mmcms .mmcms-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: #3A3B3D;
+}
+
+.mmcms-mode {
+  margin: 1px 0 0;
+  font-size: 11px;
+  color: #636466;
+}
+
+.mmcms-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+/* Segmented Desktop / Mobile icon switcher */
+.mmcms-seg {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid #D2D2D7;
+  border-radius: 10px;
+  background: #F5F5F7;
+}
+
+.mmcms-seg-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.mmcms-seg-btn.is-on {
+  background: #FFFFFF;
+}
+
+/* ---------- 5. Sidebar Body ---------- */
+
+.mmcms-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.mmcms-main.mmcms-hide {
+  display: none;
+}
+
+.mmcms-scroll {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: scroll;
+  padding: 14px;
+}
+
+.mmcms p {
+  margin: 0;
+}
+
+.mmcms ul {
+  margin: 6px 0 0;
+  padding: 0 0 0 18px;
+}
+
+.mmcms-hint {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: #636466;
+}
+
+.mmcms-small {
+  font-size: 12px;
+  color: #636466;
+}
+
+.mmcms-grow {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------- 6. Ask AI Card ---------- */
+
+.mmcms-ai {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 12px;
+  border: 1px solid #E6E6EA;
+  border-radius: 10px;
+  background: #F5F5F7;
+}
+
+.mmcms-ai-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mmcms-ai-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mmcms .mmcms-ai-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: #3A3B3D;
+}
+
+.mmcms-reply {
+  padding: 10px 12px;
+  border: 1px solid #D2D2D7;
+  border-radius: 10px;
+  background: #FFFFFF;
+  font-size: 13px;
+}
+
+.mmcms-reply.is-ok {
+  border-color: #86EFAC;
+  background: #F0FDF4;
+}
+
+.mmcms-reply.is-ok li {
+  color: #166534;
+}
+
+.mmcms-reply.is-err {
+  border-color: #FCA5A5;
+  background: #FEF2F2;
+  color: #D70015;
+}
+
+.mmcms-reply .mmcms-small {
+  margin-top: 6px;
+}
+
+/* ---------- 7. Clean 8-Section Tab Grid (Flexbox 4x2, 10px Radius) ---------- */
+
+.mmcms-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 14px;
+  padding: 4px;
+  border: 1px solid #E6E6EA;
+  border-radius: 10px;
+  background: #F5F5F7;
+}
+
+.mmcms-tab {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 72px;
+  height: 32px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #636466;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.mmcms-tab:hover {
+  color: #3A3B3D;
+  background: #FFFFFF;
+}
+
+.mmcms-tab.is-on {
+  border-color: #F7941D;
+  background: #FFFFFF;
+  color: #3A3B3D;
+  font-weight: 500;
+}
+
+.mmcms-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+/* ---------- 8. Unified Inputs & Icon Buttons (100% Consistent 10px Radius) ---------- */
+
+.mmcms-in {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #D2D2D7;
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: #3A3B3D;
+  font: inherit;
+  font-size: 13px;
+}
+
+.mmcms-in:hover {
+  border-color: #B0B0B6;
+}
+
+.mmcms-in:focus {
+  border-color: #F7941D;
+}
+
+.mmcms-in:disabled {
+  background: #F5F5F7;
+  color: #9A9A9E;
+}
+
+.mmcms-prompt {
+  min-height: 54px;
+}
+
+.mmcms-in-time {
+  width: 64px;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.mmcms-in-num {
+  width: 80px;
+}
+
+.mmcms-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid #D2D2D7;
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: #3A3B3D;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.mmcms-btn:hover {
+  border-color: #F7941D;
+  background: #FEF1DF;
+  color: #B8520A;
+}
+
+.mmcms-btn:disabled {
+  border-color: #E6E6EA;
+  background: #F5F5F7;
+  color: #A1A1A6;
+  cursor: default;
+}
+
+.mmcms-btn-icon {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+
+.mmcms-btn-sm {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.mmcms-btn-primary {
+  border-color: #F7941D;
+  background: #F7941D;
+  color: #3A3B3D;
+}
+
+.mmcms-btn-primary:hover {
+  border-color: #EE8710;
+  background: #EE8710;
+  color: #3A3B3D;
+}
+
+.mmcms-btn-primary:disabled {
+  border-color: #E6E6EA;
+  background: #F5F5F7;
+  color: #A1A1A6;
+}
+
+.mmcms-btn-save {
+  flex: 1;
+  height: 38px;
+  font-size: 13px;
+}
+
+.mmcms-btn-cancel {
+  height: 38px;
+  font-size: 13px;
+}
+
+.mmcms-btn-active {
+  border-color: #F7941D;
+  background: #FEF1DF;
+  color: #B8520A;
+}
+
+.mmcms-btn-danger {
+  color: #D70015;
+}
+
+.mmcms-btn-danger:hover {
+  border-color: #FCA5A5;
+  background: #FEF2F2;
+  color: #D70015;
+}
+
+.mmcms-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mmcms-code {
+  width: 24px;
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 500;
+  color: #636466;
+}
+
+.mmcms-err {
+  font-size: 12px;
+  color: #D70015;
+}
+
+/* ---------- 9. Clean Consistent Cards (Zero Horizontal Overflow) ---------- */
+
+.mmcms-card,
+.mmcms-doc {
+  margin-bottom: 10px;
+  border: 1px solid #E6E6EA;
+  border-radius: 10px;
+  background: #FFFFFF;
+}
+
+.mmcms-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+.mmcms-card:hover,
+.mmcms-doc:hover {
+  border-color: #D2D2D7;
+}
+
+.mmcms-card.has-error,
+.mmcms-doc.has-error {
+  border-color: #FCA5A5;
+  background: #FFFBFB;
+}
+
+.mmcms-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.mmcms-line-nowrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mmcms-trans-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid #E6E6EA;
+  border-radius: 10px;
+  background: #F5F5F7;
+}
+
+.mmcms-shows {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid #E6E6EA;
+  border-radius: 10px;
+  background: #F5F5F7;
+}
+
+.mmcms-shows-text {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #3A3B3D;
+}
+
+.mmcms-doc-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+
+.mmcms-doc.is-open {
+  border: 1px solid #F7941D;
+}
+
+.mmcms-doc-name {
+  color: #3A3B3D;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.mmcms-doc > .mmcms-err {
+  padding: 0 12px 10px;
+}
+
+.mmcms-thumb {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.mmcms-initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #FEF1DF;
+  color: #B8520A;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.mmcms-doc-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border-top: 1px solid #E6E6EA;
+}
+
+.mmcms-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mmcms-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: #636466;
+}
+
+.mmcms-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mmcms-photo-pick {
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.mmcms-photo-pick:hover {
+  border-color: #D2D2D7;
+}
+
+.mmcms-photo-pick.is-on {
+  border-color: #F7941D;
+}
+
+.mmcms-photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 11px;
+}
+
+/* ---------- 10. Sticky Footer: Preview Summary + Approve & Save ---------- */
+
+.mmcms-foot {
+  flex-shrink: 0;
+  padding: 12px 14px 14px;
+  background: #FFFFFF;
+  border-top: 1px solid #E6E6EA;
+}
+
+.mmcms-changes {
+  max-height: 110px;
+  overflow-y: auto;
+  margin-bottom: 10px;
+  font-size: 12px;
+}
+
+.mmcms-changes.is-dirty {
+  padding: 10px 12px;
+  border: 1px solid #F7941D;
+  border-radius: 10px;
+  background: #FEF1DF;
+}
+
+.mmcms-changes-title {
+  font-weight: 500;
+  color: #B8520A;
+}
+
+/* Toast layer: a zero-height flex column that sits between the scroll area and the footer.
+   Its children overflow upward, so toasts float over the bottom of the panel (no position needed). */
+.mmcms-toasts {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  height: 0;
+  padding: 0 14px;
+}
+
+.mmcms-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border: 1px solid #D2D2D7;
+  border-radius: 10px;
+  background: #FFFFFF;
+  font-size: 13px;
+  color: #3A3B3D;
+}
+
+.mmcms-toast.is-ok {
+  border-color: #86EFAC;
+  background: #F0FDF4;
+  color: #166534;
+}
+
+.mmcms-toast.is-err {
+  border-color: #FCA5A5;
+  background: #FEF2F2;
+  color: #991B1B;
+}
+
+.mmcms-toast-x {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.mmcms-toast-x:hover {
+  background: #FFFFFF;
+}
+
+/* Popup dialog: a zero-height slot at the end of the sidebar; its child is pulled up over the whole sidebar. */
+.mmcms-modal-slot {
+  flex-shrink: 0;
+  height: 0;
+}
+
+.mmcms-modal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  margin-top: -100vh;
+  padding: 20px;
+  background: rgba(58, 59, 61, 0.5);
+}
+
+.mmcms-modal.mmcms-hide {
+  display: none;
+}
+
+.mmcms-dialog {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  max-width: 320px;
+  padding: 20px;
+  border: 1px solid #D2D2D7;
+  border-radius: 14px;
+  background: #FFFFFF;
+}
+
+.mmcms-dialog-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #FEF2F2;
+}
+
+.mmcms-ic-lg {
+  width: 24px;
+  height: 24px;
+}
+
+.mmcms .mmcms-dialog-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: #3A3B3D;
+}
+
+.mmcms-dialog-text {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #636466;
+}
+
+.mmcms-dialog-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.mmcms-dialog-btns .mmcms-btn {
+  flex: 1;
+  height: 38px;
+  font-size: 13px;
+}
+
+.mmcms-btn-danger-solid {
+  border-color: #D70015;
+  background: #D70015;
+  color: #FFFFFF;
+}
+
+.mmcms-btn-danger-solid:hover {
+  border-color: #B91C1C;
+  background: #B91C1C;
+  color: #FFFFFF;
+}
+
+.mmcms-foot-btns {
+  display: flex;
+  gap: 8px;
+}
+
+/* ---------- 11. Login Box ---------- */
+
+.mmcms-login {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px 16px;
+}
+
+.mmcms-login.mmcms-hide {
+  display: none;
+}
+
+/* ---------- 12. Mobile Browser Viewport ---------- */
+
+@media (max-width: 760px) {
+  .mmcms-editing .mmcms-stage,
+  .mmcms-editing .mmcms-resizer,
+  .mmcms-device-seg {
+    display: none;
+  }
+
+  .mmcms-panel {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+}
