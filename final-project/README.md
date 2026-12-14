@@ -16,7 +16,7 @@ Then open in Chrome (do **not** double-click `index.html`; always use the `http:
 
 | What | URL |
 |---|---|
-| Staff CMS | http://127.0.0.1:8000/cms.html (or `/cms`) |
+| Staff CMS | http://127.0.0.1:8000/cms |
 | Normal visitor site | http://127.0.0.1:8000/ (or click the exit icon in the CMS) |
 
 First time on a new computer:
@@ -90,6 +90,6 @@ GitHub Pages cannot run Python, and Vercel's filesystem is read-only (so `Approv
 2. Pick the repo. Language **Python 3**, branch `main`, Root Directory `final-project`.
 3. Build: `pip install -r requirements.txt` | Start: `python app.py` | Instance: **Free**.
 4. Environment Variables: `GEMINI_API_FREE`, optional `GEMINI_API_PAID`, `MAX_PAID_CALLS=30`, optional `CMS_PASSWORD`.
-5. Deploy, then open `https://<your-app>.onrender.com/cms.html`.
+5. Deploy, then open `https://<your-app>.onrender.com/cms`.
 
 Render's free disk resets on every deploy, so saved edits return to the original site after a redeploy.

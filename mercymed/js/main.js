@@ -27,7 +27,7 @@ const CLINIC_TEXT = { info_address_v: "address", c_address_v: "addressFull", inf
 // Only servers known to serve doctors.html for /doctors get the short form: GitHub Pages, and mercymed.kg
 // (Apache with the .htaccess next to index.html). Everywhere else (opened from disk, VS Code Live Server,
 // any other local server) the links keep ".html", so they always work.
-const CLEAN_URLS = /(^|\.)github\.io$|(^|\.)mercymed\.kg$/.test(location.hostname);
+const CLEAN_URLS = /(^|\.)(github\.io|mercymed\.kg|onrender\.com)$|^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const cleanPath = (file) => (!CLEAN_URLS ? file : file === "index.html" ? "./" : file.replace(/\.html$/, ""));
 
 function pageUrl(hash = location.hash) {

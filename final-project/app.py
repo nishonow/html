@@ -1224,7 +1224,8 @@ def serve_page(filename):
         return "Not Found", 404
     flag = request.args.get("cms")
     if flag == "0":
-        resp = redirect(request.path)
+        clean_path = "/" if request.path in ("/", "/index.html") else request.path.removesuffix(".html")
+        resp = redirect(clean_path)
         resp.delete_cookie("mm_cms")
         return resp
     html = page.read_text(encoding="utf-8")
@@ -1253,7 +1254,7 @@ def health():
 @app.get("/cms/")
 @app.get("/cms.html")
 def open_cms():
-    return redirect("/index.html?cms=1")
+    return redirect("/?cms=1")
 
 
 @app.get("/api/content")
@@ -1342,7 +1343,11 @@ def static_files(filename):
     if name in PRIVATE_FILES or any(part.startswith(".") for part in Path(clean).parts):
         return "Not Found", 404
     if clean.endswith(".html"):
-        return serve_page(clean)
+        if (BASE_DIR / clean).is_file():
+            target = "/" if clean == "index.html" else "/" + clean[:-5]
+            qs = request.query_string.decode("utf-8")
+            return redirect(f"{target}?{qs}" if qs else target, code=302)
+        return "Not Found", 404
     if not (BASE_DIR / clean).is_file() and (BASE_DIR / f"{clean}.html").is_file():
         return serve_page(f"{clean}.html")
     if not (BASE_DIR / clean).is_file():
@@ -1363,5 +1368,5 @@ if __name__ == "__main__":
         mode = "OFFLINE (rules only, 0 tokens)"
     print(f"\n  MercyMed Staff CMS  [{mode}]")
     print(f"  Website:   http://127.0.0.1:{port}/")
-    print(f"  Staff CMS: http://127.0.0.1:{port}/cms.html\n")
+    print(f"  Staff CMS: http://127.0.0.1:{port}/cms\n")
     app.run(host="0.0.0.0", port=port, debug=False, threaded=True)
