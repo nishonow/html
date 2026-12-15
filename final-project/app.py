@@ -1200,13 +1200,19 @@ def site_styles():
         )
         source = (
             "html { scrollbar-gutter: auto; }\n"
-            ".mmcms-canvas { container-type: inline-size; transform: translateZ(0); overflow: hidden; }\n"
+            "@media (min-width: 761px) {\n"
+            "  .mmcms-canvas { container-type: inline-size; transform: translateZ(0); overflow: hidden; }\n"
+            "  .mmcms-site { scrollbar-width: none; }\n"
+            "  .mmcms-site::-webkit-scrollbar { display: none; }\n"
+            "}\n"
+            "@media (max-width: 760px) {\n"
+            "  .mmcms-canvas { container-type: inline-size; }\n"
+            "  body.mmcms-on.mmcms-editing, .mmcms-editing .mmcms, .mmcms-panel { height: 100dvh; }\n"
+            "}\n"
             f".mmcms-resizer, body.mmcms-dragging {{ cursor: url(\"{resizer_svg}\") 12 12, ew-resize; user-select: none; }}\n"
             ".mmcms textarea { resize: none; }\n"
             ".mmcms :focus, .mmcms :focus-visible { outline: none; }\n"
             ".mmcms-scroll::-webkit-scrollbar { width: 6px; }\n"
-            ".mmcms-site { scrollbar-width: none; }\n"
-            ".mmcms-site::-webkit-scrollbar { display: none; }\n"
             + adapted
         )
     return Response(source, mimetype="text/css", headers={"Cache-Control": "no-store"})
