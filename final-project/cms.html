@@ -273,7 +273,7 @@
         .replace(/(\d+(?:\.\d+)?)vw\b/g, "$1cqw")
         .replace(/url\(\.\.\//g, "url(");
       const curSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M12 4v16' stroke='%23F7941D' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M8 8l-4 4 4 4M16 8l4 4-4 4' fill='none' stroke='%233A3B3D' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
-      adapted = `html{scrollbar-gutter:auto;}\n.mmcms-resizer,body.mmcms-dragging{cursor:url("${curSvg}") 12 12,ew-resize;user-select:none;}\n.mmcms textarea{resize:none;}\n.mmcms :focus,.mmcms :focus-visible{outline:none;}\n.mmcms-scroll::-webkit-scrollbar{width:6px;}\n@media (min-width:761px){.mmcms-site{scrollbar-width:none;}.mmcms-site::-webkit-scrollbar{display:none;}}\n@media (max-width:760px){body.mmcms-on.mmcms-editing,.mmcms-editing .mmcms,.mmcms-panel{height:100dvh;}}\n` + adapted;
+      adapted = `html{scrollbar-gutter:auto;}\n.mmcms-resizer,body.mmcms-dragging{cursor:url("${curSvg}") 12 12,ew-resize;user-select:none;}\n.mmcms textarea{resize:none;}\n.mmcms :focus,.mmcms :focus-visible{outline:none;}\n.mmcms-scroll::-webkit-scrollbar{width:6px;}\n@media (min-width:761px){.mmcms-site{scrollbar-width:none;}.mmcms-site::-webkit-scrollbar{display:none;}}\n@media (max-width:760px){body.mmcms-on.mmcms-editing,.mmcms-editing .mmcms,.mmcms-panel{height:100dvh;}.mmcms-modal{height:100dvh;margin-top:-100dvh;}}\n` + adapted;
       const sheet = new CSSStyleSheet();
       sheet.replaceSync(adapted);
       document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
@@ -1485,25 +1485,34 @@
     } else if (svcEl) {
       const item = S.draft.services[+svcEl.dataset.svc];
       if (sub !== undefined) {
-        item[key][isNaN(+sub) ? sub : +sub] = e.target.value;
+        const idx = isNaN(+sub) ? sub : +sub;
+        item[key][idx] = e.target.value;
+        if (typeof idx === "number" && key !== "en" && !item.en[idx]) item.en[idx] = e.target.value;
+        if (typeof idx === "string" && sub !== "en" && !item[key].en) item[key].en = e.target.value;
         if (key === activeLang() && sub === "0") svcEl.querySelector(".mmcms-doc-name").textContent = e.target.value || "New service";
       } else item[key] = e.target.value;
     } else if (faqEl) {
       const item = S.draft.faq[+faqEl.dataset.faq];
       item[key][+sub] = e.target.value;
+      if (key !== "en" && !item.en[+sub]) item.en[+sub] = e.target.value;
       if (key === activeLang() && sub === "0") faqEl.querySelector(".mmcms-doc-name").textContent = e.target.value || "New question";
     } else if (newsEl) {
       const item = S.draft.news[+newsEl.dataset.news];
       if (sub !== undefined) {
         item[key][+sub] = e.target.value;
+        if (key !== "en" && !item.en[+sub]) item.en[+sub] = e.target.value;
         if (key === activeLang() && sub === "0") newsEl.querySelector(".mmcms-doc-name").textContent = e.target.value || "New update";
       } else item[key] = e.target.value;
     } else if (planEl) {
       const item = S.draft.plans[+planEl.dataset.plan];
       item[key][+sub] = e.target.value;
+      if (key !== "en" && !item.en[+sub]) item.en[+sub] = e.target.value;
       if (key === activeLang() && sub === "0") planEl.querySelector(".mmcms-doc-name").textContent = e.target.value || "New card";
     } else if (prEl) {
-      if (sub !== undefined) S.draft.promo[key][+sub] = e.target.value; else S.draft.promo[key] = e.target.value;
+      if (sub !== undefined) {
+        S.draft.promo[key][+sub] = e.target.value;
+        if (key !== "en" && !S.draft.promo.en[+sub]) S.draft.promo.en[+sub] = e.target.value;
+      } else S.draft.promo[key] = e.target.value;
     } else return;
     refreshErrors();
     schedulePreview();

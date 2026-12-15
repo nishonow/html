@@ -1078,6 +1078,15 @@ def run_offline_agent(prompt_text, draft, changes):
     day = r"(monday|tuesday|wednesday|thursday|friday|saturday|sunday|holidays)"
     splitter = r"\n|;|\s+\band\b(?=\s+(?:set|add|remove|delete|close|hide|disable|turn\s+off|promo|banner|announcement|faq|monday|tuesday|wednesday|thursday|friday|saturday|sunday|holidays)\b)"
     for part in [p.strip() for p in re.split(splitter, prompt_text, flags=re.I) if p.strip()]:
+        # Contact phone / email
+        m = re.search(r"\b(?:set\s+)?phone\s+(?:to\s+)?(\+?[\d\s\-()]{7,})\b", part, re.I)
+        if m:
+            results.append(edit_contact(phone=m.group(1).strip()))
+            continue
+        m = re.search(r"\b(?:set\s+)?email\s+(?:to\s+)?(\S+@\S+)\b", part, re.I)
+        if m:
+            results.append(edit_contact(email=m.group(1).strip()))
+            continue
         # Promo
         if re.search(r"\b(hide|disable|turn off)\b.*\b(promo|banner|announcement)\b", part, re.I):
             results.append(edit_promo("disable"))
@@ -1208,6 +1217,7 @@ def site_styles():
             "@media (max-width: 760px) {\n"
             "  .mmcms-canvas { container-type: inline-size; }\n"
             "  body.mmcms-on.mmcms-editing, .mmcms-editing .mmcms, .mmcms-panel { height: 100dvh; }\n"
+            "  .mmcms-modal { height: 100dvh; margin-top: -100dvh; }\n"
             "}\n"
             f".mmcms-resizer, body.mmcms-dragging {{ cursor: url(\"{resizer_svg}\") 12 12, ew-resize; user-select: none; }}\n"
             ".mmcms textarea { resize: none; }\n"

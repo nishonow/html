@@ -404,7 +404,7 @@ body.mmcms-on {
   background: #FFFFFF;
   color: #3A3B3D;
   font: inherit;
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .mmcms-in:hover {
@@ -421,17 +421,17 @@ body.mmcms-on {
 }
 
 .mmcms-prompt {
-  min-height: 54px;
+  min-height: 58px;
 }
 
 .mmcms-in-time {
-  width: 64px;
+  width: 76px;
   flex-shrink: 0;
   text-align: center;
 }
 
 .mmcms-in-num {
-  width: 80px;
+  width: 88px;
 }
 
 .mmcms-btn {
