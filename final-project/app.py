@@ -1223,6 +1223,7 @@ def site_styles():
             ".mmcms textarea { resize: none; }\n"
             ".mmcms :focus, .mmcms :focus-visible { outline: none; }\n"
             ".mmcms-scroll::-webkit-scrollbar { width: 6px; }\n"
+            ".mmcms-fab-btn { pointer-events: auto; }\n"
             + adapted
         )
     return Response(source, mimetype="text/css", headers={"Cache-Control": "no-store"})

@@ -196,11 +196,12 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .hero__shade {
   position: absolute;
   inset: 0;
+  pointer-events: none;
   background:
     linear-gradient(to top, rgba(0, 0, 0, .72) 0%, rgba(0, 0, 0, .38) 38%, rgba(0, 0, 0, 0) 68%),
     linear-gradient(to right, rgba(0, 0, 0, .45) 0%, rgba(0, 0, 0, 0) 62%);
 }
-.hero__content { position: relative; padding-bottom: clamp(40px, 7vw, 88px); }
+.hero__content { position: relative; z-index: 2; padding-bottom: clamp(40px, 7vw, 88px); }
 .hero h1 { max-width: 11em; }
 .hero .lead { max-width: 32em; margin-top: 20px; color: rgba(255, 255, 255, .88); }
 .hero .actions { margin-top: 32px; }
@@ -1360,6 +1361,7 @@ a.doctor__photo { display: grid; cursor: pointer; }
   flex-direction: column;
   align-items: flex-end;
   gap: 12px;
+  pointer-events: none;
   transition: transform .3s var(--ease), opacity .3s;
 }
 .fab__toggle {
@@ -1372,6 +1374,7 @@ a.doctor__photo { display: grid; cursor: pointer; }
   border-radius: 50%;
   background: var(--accent);
   color: var(--text);
+  pointer-events: auto;
   cursor: pointer;
   transition: background-color .2s, transform .3s var(--ease);
 }
@@ -1382,9 +1385,9 @@ a.doctor__photo { display: grid; cursor: pointer; }
 .fab.is-open .fab__chat { opacity: 0; transform: rotate(90deg) scale(.6); }
 .fab.is-open .fab__x { opacity: 1; transform: none; }
 
-.fab__menu { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.fab__menu li { opacity: 0; transform: translateY(12px) scale(.9); transform-origin: right center; visibility: hidden; transition: opacity .2s, transform .3s var(--ease), visibility 0s .3s; }
-.fab.is-open .fab__menu li { opacity: 1; transform: none; visibility: visible; transition: opacity .25s, transform .4s var(--ease); }
+.fab__menu { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.fab__menu li { opacity: 0; transform: translateY(12px) scale(.9); transform-origin: right center; visibility: hidden; pointer-events: none; transition: opacity .2s, transform .3s var(--ease), visibility 0s .3s; }
+.fab.is-open .fab__menu li { opacity: 1; transform: none; visibility: visible; pointer-events: auto; transition: opacity .25s, transform .4s var(--ease); }
 .fab.is-open .fab__menu li:nth-last-child(1) { transition-delay: 0s; }
 .fab.is-open .fab__menu li:nth-last-child(2) { transition-delay: .04s; }
 .fab.is-open .fab__menu li:nth-last-child(3) { transition-delay: .08s; }

@@ -273,7 +273,7 @@
         .replace(/(\d+(?:\.\d+)?)vw\b/g, "$1cqw")
         .replace(/url\(\.\.\//g, "url(");
       const curSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M12 4v16' stroke='%23F7941D' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M8 8l-4 4 4 4M16 8l4 4-4 4' fill='none' stroke='%233A3B3D' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
-      adapted = `html{scrollbar-gutter:auto;}\n.mmcms-resizer,body.mmcms-dragging{cursor:url("${curSvg}") 12 12,ew-resize;user-select:none;}\n.mmcms textarea{resize:none;}\n.mmcms :focus,.mmcms :focus-visible{outline:none;}\n.mmcms-scroll::-webkit-scrollbar{width:6px;}\n@media (min-width:761px){.mmcms-site{scrollbar-width:none;}.mmcms-site::-webkit-scrollbar{display:none;}}\n@media (max-width:760px){body.mmcms-on.mmcms-editing,.mmcms-editing .mmcms,.mmcms-panel{height:100dvh;}.mmcms-modal{height:100dvh;margin-top:-100dvh;}}\n` + adapted;
+      adapted = `html{scrollbar-gutter:auto;}\n.mmcms-resizer,body.mmcms-dragging{cursor:url("${curSvg}") 12 12,ew-resize;user-select:none;}\n.mmcms textarea{resize:none;}\n.mmcms :focus,.mmcms :focus-visible{outline:none;}\n.mmcms-scroll::-webkit-scrollbar{width:6px;}\n.mmcms-fab-btn{pointer-events:auto;}\n@media (min-width:761px){.mmcms-site{scrollbar-width:none;}.mmcms-site::-webkit-scrollbar{display:none;}}\n@media (max-width:760px){body.mmcms-on.mmcms-editing,.mmcms-editing .mmcms,.mmcms-panel{height:100dvh;}.mmcms-modal{height:100dvh;margin-top:-100dvh;}}\n` + adapted;
       const sheet = new CSSStyleSheet();
       sheet.replaceSync(adapted);
       document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
