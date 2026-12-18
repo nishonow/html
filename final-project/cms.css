@@ -869,19 +869,6 @@ body.mmcms-on {
   gap: 8px;
 }
 
-/* ---------- 11. Login Box ---------- */
-
-.mmcms-login {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 24px 16px;
-}
-
-.mmcms-login.mmcms-hide {
-  display: none;
-}
-
 /* ---------- 12. Mobile Browser Viewport (native scrolling when editor is closed) ---------- */
 
 @media (max-width: 760px) {

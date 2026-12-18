@@ -10,13 +10,12 @@ An editor that lets MercyMed clinic staff update their website without code: by 
 |---|---|
 | Staff CMS | https://final-49mg.onrender.com/cms |
 | Website | https://final-49mg.onrender.com/ |
-| Staff password | `mercymed` |
 
 > The free server sleeps when unused. The first visit can take up to 1 minute.
 
 ## How to use it
 
-1. Open the Staff CMS and enter the password.
+1. Open the Staff CMS link.
 2. Click any **blue-bordered** part of the website, or type a request in **Ask AI**:
    - `Set Saturday 10:00 to 14:00`
    - `Add Dr. Timur as Dentist`
@@ -50,7 +49,6 @@ In every section, code like `<script>` is blocked. All checks run in Python on t
 | `GEMINI_API_FREE` | Gemini API key (tried first) |
 | `GEMINI_API_PAID` | Optional backup key, used only if the free key fails |
 | `MAX_PAID_CALLS` | Max paid AI calls per day, default `30`, so it can't cost much |
-| `CMS_PASSWORD` | Staff password (`mercymed`) |
 | `SUPABASE_URL`, `SUPABASE_KEY` | Supabase database, so saved edits are never lost |
 
 Keys are never put on GitHub.

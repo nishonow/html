@@ -43,15 +43,6 @@
       </div>
     </div>
 
-    <!-- Optional staff password gate -->
-    <div class="mmcms-login mmcms-hide" id="mmcmsLogin">
-      <h3>Staff password</h3>
-      <p class="mmcms-hint">Enter the clinic staff password to unlock editing.</p>
-      <input type="password" class="mmcms-in" id="mmcmsPass" placeholder="Password">
-      <button type="button" class="mmcms-btn mmcms-btn-primary" data-act="login">Unlock</button>
-      <p class="mmcms-err mmcms-hide" id="mmcmsLoginErr"></p>
-    </div>
-
     <div class="mmcms-main" id="mmcmsMain">
       <div class="mmcms-scroll" id="mmcmsScroll">
 
@@ -189,7 +180,6 @@
     busy: false,
     live: false,
     photos: [],
-    password: sessionStorage.getItem("mmcmsPass") || "",
     newCount: 0,
     lastLang: "",
   };
@@ -1187,11 +1177,10 @@
   async function api(path, body) {
     const res = await fetch(path, {
       method: body ? "POST" : "GET",
-      headers: { "Content-Type": "application/json", "X-CMS-Password": S.password },
+      headers: { "Content-Type": "application/json" },
       body: body ? JSON.stringify(body) : undefined,
     });
     const data = await res.json().catch(() => ({ ok: false, error: "The server did not answer." }));
-    if (res.status === 401) showLogin("Wrong or missing password.");
     return data;
   }
 
@@ -1398,12 +1387,6 @@
     setStatus("Changes discarded.", "");
   }
 
-  function showLogin(message) {
-    byId("mmcmsLogin").classList.remove("mmcms-hide");
-    byId("mmcmsMain").classList.add("mmcms-hide");
-    setErr(byId("mmcmsLoginErr"), message || "");
-  }
-
   /* ---------- 13. Events ---------- */
 
   byId("mmcmsSite").addEventListener("scroll", () => {
@@ -1501,17 +1484,7 @@
 
   panel.addEventListener("keydown", (e) => {
     if (e.target.id === "mmcmsPrompt" && e.key === "Enter" && !e.shiftKey) { e.preventDefault(); askAI(e.target.value); }
-    if (e.target.id === "mmcmsPass" && e.key === "Enter") login();
   });
-
-  async function login() {
-    S.password = byId("mmcmsPass").value;
-    const res = await api("/api/login", {});
-    if (!res.ok) return;
-    sessionStorage.setItem("mmcmsPass", S.password);
-    byId("mmcmsLogin").classList.add("mmcms-hide");
-    byId("mmcmsMain").classList.remove("mmcms-hide");
-  }
 
   panel.addEventListener("click", (e) => {
     if (e.target.id === "mmcmsModal") { closeModal(); return; }
@@ -1537,7 +1510,6 @@
     if (act === "trans") { S.showTrans[v] = !S.showTrans[v]; renderPanel(); return; }
     if (act === "tab") { S.tab = v; changed = false; }
     else if (act === "ask") { askAI(byId("mmcmsPrompt").value); return; }
-    else if (act === "login") { login(); return; }
     else if (act === "save") { save(); return; }
     else if (act === "cancel") { cancel(); return; }
     else if (act === "restore") {
@@ -1680,7 +1652,6 @@
     try { restored = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null"); } catch (_) {}
     S.draft = restored && restored.hours && restored.contact && restored.doctors && restored.services && restored.faq && restored.news && restored.plans && restored.promo
       ? normalize(restored) : clone(S.saved);
-    if (info.needsPassword && !S.password) showLogin("");
     renderPanel();
     if (isDirty()) applyPreview();
     markEditables();

@@ -61,7 +61,6 @@ FREE_MODEL = os.environ.get("GEMINI_MODEL_FREE", "gemini-3.1-flash-lite").strip(
 PAID_MODEL = os.environ.get("GEMINI_MODEL_PAID", "gemini-2.5-flash-lite").strip()
 
 AI_TIMEOUT = 40  # seconds per attempt
-CMS_PASSWORD = os.environ.get("CMS_PASSWORD", "").strip()
 
 # Cost protection so the paid key can never drain money
 MAX_PAID_CALLS_PER_DAY = int(os.environ.get("MAX_PAID_CALLS", "30"))
@@ -1225,10 +1224,6 @@ app = Flask(__name__)
 PRIVATE_FILES = {"app.py", "requirements.txt", "cms_data.json", "README.md"}
 
 
-def password_ok():
-    return not CMS_PASSWORD or request.headers.get("X-CMS-Password", "") == CMS_PASSWORD
-
-
 def current_hours():
     return load_saved().get("hours") or copy.deepcopy(DEFAULT_HOURS)
 
@@ -1373,21 +1368,13 @@ def api_content():
         "paidModel": PAID_MODEL if PAID_KEY else "",
         "paidRemaining": paid_calls_remaining() if PAID_KEY else 0,
         "paidLimit": MAX_PAID_CALLS_PER_DAY,
-        "needsPassword": bool(CMS_PASSWORD),
         "photos": sorted(f"img/team/{p.name}" for p in (BASE_DIR / "img" / "team").glob("*.webp") if not p.name.endswith("-200.webp")),
     })
-
-
-@app.post("/api/login")
-def api_login():
-    return jsonify({"ok": password_ok()}), (200 if password_ok() else 401)
 
 
 @app.post("/api/save")
 def api_save():
     """Human-only gate: called ONLY when staff click Approve & Save."""
-    if not password_ok():
-        return jsonify({"ok": False, "error": "Wrong staff password."}), 401
     clean, err = clean_content(request.get_json(silent=True))
     if err:
         return jsonify({"ok": False, "error": err}), 400
@@ -1402,8 +1389,6 @@ def api_save():
 @app.post("/api/restore")
 def api_restore():
     """Forget all CMS edits: the site shows the team's original data again."""
-    if not password_ok():
-        return jsonify({"ok": False, "error": "Wrong staff password."}), 401
     try:
         delete_saved()
     except Exception as exc:
@@ -1414,8 +1399,6 @@ def api_restore():
 
 @app.post("/api/ai")
 def api_ai():
-    if not password_ok():
-        return jsonify({"ok": False, "error": "Wrong staff password."}), 401
     body = request.get_json(silent=True) or {}
     prompt = str(body.get("prompt", "")).strip()[:800]
     if not prompt:
