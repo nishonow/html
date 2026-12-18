@@ -1093,7 +1093,7 @@ Rules:
 - Always fill Russian and Kyrgyz versions for new/edited text (natural wording, Cyrillic names).
 - Never invent medical facts, degrees, or prices not given by staff.
 - Your changes are only a Preview. End with: "Check the preview, then click Approve & Save."
-- Reply in the staff member's language in 1-2 short sentences."""
+- Reply in the SAME language the staff message is written in (English message -> English reply), in 1-2 short sentences."""
 
 
 def _run_sdk_once(api_key, model, prompt_text, draft, changes):
