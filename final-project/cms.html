@@ -197,7 +197,7 @@
   const byId = (id) => document.getElementById(id);
   const clone = (x) => JSON.parse(JSON.stringify(x));
   const h = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const errP = (text) => `<p class="mmcms-err${text ? "" : " mmcms-hide"}">${h(text || "")}</p>`;
+  const errP = (text, cls) => `<p class="mmcms-err${cls || ""}${text ? "" : " mmcms-hide"}">${h(text || "")}</p>`;
   const lines = (text) => text.split("\n").map((t) => `<p>${h(t)}</p>`).join("");
   function setErr(p, text) { if (!p) return; p.textContent = text; p.classList.toggle("mmcms-hide", !text); }
 
@@ -250,44 +250,11 @@
     });
   }
 
-  function syncCanvasMode() {
-    const canvas = byId("mmcmsCanvas");
-    const desktop = window.innerWidth > 760;
-    canvas.style.containerType = "inline-size";
-    canvas.style.transform = desktop ? "translateZ(0)" : "";
-    canvas.style.overflow = desktop ? "hidden" : "";
-  }
-
-  async function ensureContainerIsolation() {
-    document.documentElement.style.scrollbarGutter = "auto";
-    syncCanvasMode();
-    window.addEventListener("resize", syncCanvasMode);
-    const link = document.querySelector('link[href*="css/styles.css"]');
-    if (!link || link.href.includes("cms=1")) return;
-    // Fallback if app.py wasn't restarted yet: adapt styles.css in-memory via adoptedStyleSheets
-    try {
-      const raw = await (await fetch("css/styles.css")).text();
-      let adapted = raw
-        .replace(/@media\s*(\([^)]*width[^)]*\))/g, "@container $1")
-        .replace(/:root\s*\{/g, ":root, #mmcmsSite {")
-        .replace(/(\d+(?:\.\d+)?)vw\b/g, "$1cqw")
-        .replace(/url\(\.\.\//g, "url(");
-      const curSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M12 4v16' stroke='%23F7941D' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M8 8l-4 4 4 4M16 8l4 4-4 4' fill='none' stroke='%233A3B3D' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
-      adapted = `html{scrollbar-gutter:auto;}\n.mmcms-resizer,body.mmcms-dragging{cursor:url("${curSvg}") 12 12,ew-resize;user-select:none;}\n.mmcms textarea{resize:none;}\n.mmcms :focus,.mmcms :focus-visible{outline:none;}\n.mmcms-scroll::-webkit-scrollbar{width:6px;}\n.mmcms-fab-btn{pointer-events:auto;}\n@media (min-width:761px){.mmcms-site{scrollbar-width:none;}.mmcms-site::-webkit-scrollbar{display:none;}}\n@media (max-width:760px){body.mmcms-on.mmcms-editing,.mmcms-editing .mmcms,.mmcms-panel{height:100dvh;}.mmcms-modal{height:100dvh;margin-top:-100dvh;}}\n` + adapted;
-      const sheet = new CSSStyleSheet();
-      sheet.replaceSync(adapted);
-      document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
-      link.disabled = true;
-      refreshSiteLayout();
-    } catch (_) {}
-  }
-
   function buildLayout() {
     const root = byId("mmcms");
     const site = byId("mmcmsSite");
     Array.from(document.body.childNodes).forEach((node) => { if (node !== root) site.appendChild(node); });
     document.body.classList.add("mmcms-on");
-    ensureContainerIsolation();
 
     // Mount round Edit button right above #fabToggle (NOT above #fabMenu!) inside bottom-right #fab
     const fab = site.querySelector("#fab");
@@ -463,18 +430,25 @@
     return "";
   }
 
+  // Blocks <script> and any other HTML in every text field (mirrors find_html in app.py)
+  function htmlError(value) {
+    const bad = JSON.stringify(value ?? "").match(/"([^"]*[<>][^"]*)"/);
+    return bad ? `Blocked unsafe text '${bad[1].slice(0, 40)}'. HTML like <script> is not allowed.` : "";
+  }
+  const check = (fn, item) => htmlError(item) || fn(item);
+
   function validateAll() {
     S.errors = {};
-    S.draft.hours.forEach((r, i) => { const e = rowError(r); if (e) S.errors["h" + i] = e; });
+    S.draft.hours.forEach((r, i) => { const e = check(rowError, r); if (e) S.errors["h" + i] = e; });
     if (!S.draft.hours.length) S.errors.h = "Keep at least one opening-hours row.";
-    const ce = contactError(S.draft.contact);
+    const ce = check(contactError, S.draft.contact);
     if (ce) S.errors.contact = ce;
-    S.draft.doctors.forEach((d, i) => { const e = doctorError(d); if (e) S.errors["d" + i] = e; });
-    S.draft.services.forEach((s, i) => { const e = serviceError(s); if (e) S.errors["s" + i] = e; });
-    S.draft.faq.forEach((f, i) => { const e = faqError(f); if (e) S.errors["f" + i] = e; });
-    S.draft.news.forEach((n, i) => { const e = newsError(n); if (e) S.errors["n" + i] = e; });
-    S.draft.plans.forEach((p, i) => { const e = planError(p); if (e) S.errors["p" + i] = e; });
-    const pe = promoError(S.draft.promo);
+    S.draft.doctors.forEach((d, i) => { const e = check(doctorError, d); if (e) S.errors["d" + i] = e; });
+    S.draft.services.forEach((s, i) => { const e = check(serviceError, s); if (e) S.errors["s" + i] = e; });
+    S.draft.faq.forEach((f, i) => { const e = check(faqError, f); if (e) S.errors["f" + i] = e; });
+    S.draft.news.forEach((n, i) => { const e = check(newsError, n); if (e) S.errors["n" + i] = e; });
+    S.draft.plans.forEach((p, i) => { const e = check(planError, p); if (e) S.errors["p" + i] = e; });
+    const pe = check(promoError, S.draft.promo);
     if (pe) S.errors.promo = pe;
   }
 
@@ -576,7 +550,8 @@
   function schedulePreview() { clearTimeout(previewTimer); previewTimer = setTimeout(applyPreview, 100); }
 
   function applyPreview() {
-    const target = isDirty() ? S.draft : S.saved;
+    // Copy with < and > removed, so typed HTML like <script> can never run inside the preview
+    const target = JSON.parse(JSON.stringify(isDirty() ? S.draft : S.saved).replace(/[<>]/g, ""));
     Object.assign(DATA.clinic, previewContact(target.contact));
     const [short, full] = hoursTexts(target.hours);
     if (isDirty() || S.hasSaved) { DATA.clinic.hours = short; DATA.clinic.hoursFull = full; }
@@ -603,6 +578,7 @@
     box.classList.add("mmcms-edit");
     box.dataset.mmcmsSec = sec;
     box.dataset.mmcmsId = id || "";
+    if (sec === "hours") box.classList.add("mmcms-edit-hours");
     const sel = S.selected && S.selected.sec === sec && (!id || S.selected.id === id);
     box.classList.toggle("mmcms-selected", Boolean(sel));
   }
@@ -790,7 +766,7 @@
           </div>
           ${ic(open ? "up" : "down", "#636466", "mmcms-ic-sm")}
         </div>`;
-      if (!open) return `<div class="mmcms-doc${err ? " has-error" : ""}" data-doc="${i}">${head}${errP(err)}</div>`;
+      if (!open) return `<div class="mmcms-doc${err ? " has-error" : ""}" data-doc="${i}">${head}${errP(err, " mmcms-err-pad")}</div>`;
       return `
         <div class="mmcms-doc is-open${err ? " has-error" : ""}" data-doc="${i}">
           ${head}
@@ -848,7 +824,7 @@
           </div>
           ${ic(open ? "up" : "down", "#636466", "mmcms-ic-sm")}
         </div>`;
-      if (!open) return `<div class="mmcms-doc${err ? " has-error" : ""}" data-svc="${i}">${head}${errP(err)}</div>`;
+      if (!open) return `<div class="mmcms-doc${err ? " has-error" : ""}" data-svc="${i}">${head}${errP(err, " mmcms-err-pad")}</div>`;
       return `
         <div class="mmcms-doc is-open${err ? " has-error" : ""}" data-svc="${i}">
           ${head}
@@ -893,7 +869,7 @@
           </div>
           ${ic(open ? "up" : "down", "#636466", "mmcms-ic-sm")}
         </div>`;
-      if (!open) return `<div class="mmcms-doc${err ? " has-error" : ""}" data-faq="${i}">${head}${errP(err)}</div>`;
+      if (!open) return `<div class="mmcms-doc${err ? " has-error" : ""}" data-faq="${i}">${head}${errP(err, " mmcms-err-pad")}</div>`;
       return `
         <div class="mmcms-doc is-open${err ? " has-error" : ""}" data-faq="${i}">
           ${head}
@@ -975,7 +951,7 @@
           </div>
           ${ic(open ? "up" : "down", "#636466", "mmcms-ic-sm")}
         </div>`;
-      if (!open) return `<div class="mmcms-doc${err ? " has-error" : ""}" data-news="${i}">${head}${errP(err)}</div>`;
+      if (!open) return `<div class="mmcms-doc${err ? " has-error" : ""}" data-news="${i}">${head}${errP(err, " mmcms-err-pad")}</div>`;
       return `
         <div class="mmcms-doc is-open${err ? " has-error" : ""}" data-news="${i}">
           ${head}
@@ -1013,7 +989,7 @@
           </div>
           ${ic(open ? "up" : "down", "#636466", "mmcms-ic-sm")}
         </div>`;
-      if (!open) return `<div class="mmcms-doc${err ? " has-error" : ""}" data-plan="${i}">${head}${errP(err)}</div>`;
+      if (!open) return `<div class="mmcms-doc${err ? " has-error" : ""}" data-plan="${i}">${head}${errP(err, " mmcms-err-pad")}</div>`;
       return `
         <div class="mmcms-doc is-open${err ? " has-error" : ""}" data-plan="${i}">
           ${head}

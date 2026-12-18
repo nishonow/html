@@ -6,7 +6,8 @@ MercyMed Staff CMS: a custom AI harness around the real MercyMed website.
 
 How it edits the REAL site:
   - The team site files stay untouched on disk.
-  - Approved content is stored in cms_data.json.
+  - Approved content is stored in Supabase (SUPABASE_URL + SUPABASE_KEY),
+    or in the local cms_data.json when those are missing or --offline is used.
   - When a browser asks for js/data.js, this server sends the original file plus a
     short "overlay" that applies approved Hours, Team, Services, FAQ, and Promo.
   - Staff open /cms.html (or any page with ?cms=1): the real page opens beside the CMS panel.
@@ -22,7 +23,9 @@ import re
 import sys
 import threading
 import time
+import urllib.request
 from datetime import date
+from urllib.parse import urlparse
 from pathlib import Path
 
 from flask import Flask, Response, jsonify, redirect, request, send_from_directory
@@ -114,8 +117,44 @@ DAY_NAMES = {
 }
 
 
+# Supabase = permanent cloud database (one row in table cms_state, id='mercymed').
+# Missing keys or --offline -> fall back to the local cms_data.json file.
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "").strip().rstrip("/").removesuffix("/rest/v1")
+SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "").strip()
+USE_SUPABASE = bool(SUPABASE_URL and SUPABASE_KEY) and not OFFLINE_MODE
+ROW_ID = "mercymed"
+_saved_cache = None  # last content read from Supabase, so pages load fast
+
+
+def supabase_request(method, query="", body=None):
+    """Call Supabase's REST API for table cms_state (Python built-in urllib, no extra package)."""
+    req = urllib.request.Request(
+        f"{SUPABASE_URL}/rest/v1/cms_state{query}",
+        method=method,
+        data=json.dumps(body).encode("utf-8") if body is not None else None,
+        headers={
+            "apikey": SUPABASE_KEY,
+            "Content-Type": "application/json",
+            "Prefer": "resolution=merge-duplicates",  # POST = insert, or update if the row exists
+        },
+    )
+    with urllib.request.urlopen(req, timeout=10) as resp:
+        text = resp.read().decode("utf-8")
+    return json.loads(text) if text else None
+
+
 def load_saved():
     """Approved content, or {} when staff never saved (the site shows its original data)."""
+    global _saved_cache
+    if USE_SUPABASE:
+        if _saved_cache is None:
+            try:
+                rows = supabase_request("GET", f"?id=eq.{ROW_ID}&select=data")
+                _saved_cache = rows[0]["data"] if rows else {}
+            except Exception as exc:
+                print(f"  Supabase load failed: {exc}")
+                return {}
+        return copy.deepcopy(_saved_cache)
     if not DATA_FILE.exists():
         return {}
     try:
@@ -126,7 +165,23 @@ def load_saved():
 
 def write_saved(content):
     """Write approved content. ONLY called from /api/save after a person clicks Approve & Save."""
+    global _saved_cache
+    if USE_SUPABASE:
+        supabase_request("POST", "", {"id": ROW_ID, "data": content})
+        _saved_cache = copy.deepcopy(content)
+        return
     DATA_FILE.write_text(json.dumps(content, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def delete_saved():
+    """Forget all approved content (Restore button)."""
+    global _saved_cache
+    if USE_SUPABASE:
+        supabase_request("DELETE", f"?id=eq.{ROW_ID}")
+        _saved_cache = {}
+        return
+    if DATA_FILE.exists():
+        DATA_FILE.unlink()
 
 
 # ---------- 3. Validators (fixed code, 0 AI tokens; AI tools use them too) ----------
@@ -182,6 +237,21 @@ def extract_price_som(svc):
     return ""
 
 
+def find_html(value):
+    """Return an error if any text contains < or > (blocks <script> and other HTML)."""
+    if isinstance(value, dict):
+        value = list(value.values())
+    if isinstance(value, list):
+        for item in value:
+            err = find_html(item)
+            if err:
+                return err
+        return None
+    if isinstance(value, str) and ("<" in value or ">" in value):
+        return f"Blocked unsafe text '{value[:40]}'. HTML like <script> is not allowed."
+    return None
+
+
 def tri(value, fallback=""):
     """Make a {en, ru, ky} text dict. Empty languages copy English."""
     value = value if isinstance(value, dict) else {"en": str(value or "")}
@@ -196,6 +266,8 @@ def slug(text, fallback="item"):
 def clean_hours_row(row):
     if not isinstance(row, dict):
         return None, "Invalid hours row."
+    if find_html(row):
+        return None, find_html(row)
     label = tri(row.get("label"))
     if not label["en"]:
         return None, "Every hours row needs a name, for example 'Saturday'."
@@ -217,6 +289,8 @@ def clean_hours_row(row):
 def clean_doctor(doc):
     if not isinstance(doc, dict):
         return None, "Invalid team card."
+    if find_html(doc):
+        return None, find_html(doc)
     name = tri(doc.get("name"))
     role = tri(doc.get("role"))
     if not name["en"]:
@@ -272,6 +346,8 @@ def clean_service(svc):
     """Validate one service item -> (service, error). Blocks empty title/desc and non-positive prices."""
     if not isinstance(svc, dict):
         return None, "Invalid service item."
+    if find_html(svc):
+        return None, find_html(svc)
     en_pair = svc.get("en") if isinstance(svc.get("en"), list) else ["", ""]
     title_en = str(en_pair[0] if len(en_pair) > 0 else "").strip()
     desc_en = str(en_pair[1] if len(en_pair) > 1 else "").strip()
@@ -312,6 +388,8 @@ def clean_faq_item(item):
     """Validate one FAQ entry -> (faq_item, error)."""
     if not isinstance(item, dict):
         return None, "Invalid FAQ item."
+    if find_html(item):
+        return None, find_html(item)
     en_pair = item.get("en") if isinstance(item.get("en"), list) else ["", ""]
     q_en = str(en_pair[0] if len(en_pair) > 0 else "").strip()
     a_en = str(en_pair[1] if len(en_pair) > 1 else "").strip()
@@ -334,6 +412,8 @@ def clean_contact(c):
     """Validate clinic contact details & base consultation price -> (contact, error)."""
     if not isinstance(c, dict):
         return None, "Invalid contact info."
+    if find_html(c):
+        return None, find_html(c)
     phone = str(c.get("phone") or "").strip()
     if not phone or len(phone) > 40 or not re.search(r"\d{6,}", re.sub(r"\D", "", phone)):
         return None, f"Blocked invalid phone '{phone}'. Include a valid phone number."
@@ -374,6 +454,8 @@ def clean_news_item(n):
     """Validate one clinic news card -> (news_item, error)."""
     if not isinstance(n, dict):
         return None, "Invalid news item."
+    if find_html(n):
+        return None, find_html(n)
     en_pair = n.get("en") if isinstance(n.get("en"), list) else ["", ""]
     t_en = str(en_pair[0] if len(en_pair) > 0 else "").strip()
     b_en = str(en_pair[1] if len(en_pair) > 1 else "").strip()
@@ -399,6 +481,8 @@ def clean_plan_item(p):
     """Validate one Organisations / B2B check-up card -> (plan, error)."""
     if not isinstance(p, dict):
         return None, "Invalid organisation plan."
+    if find_html(p):
+        return None, find_html(p)
     en_pair = p.get("en") if isinstance(p.get("en"), list) else ["", ""]
     t_en = str(en_pair[0] if len(en_pair) > 0 else "").strip()
     b_en = str(en_pair[1] if len(en_pair) > 1 else "").strip()
@@ -415,6 +499,8 @@ def clean_promo(promo):
     """Validate the top announcement/promo banner -> (promo, error)."""
     if not isinstance(promo, dict):
         return None, "Invalid promo banner."
+    if find_html(promo):
+        return None, find_html(promo)
     enabled = bool(promo.get("enabled", True))
     link = str(promo.get("link") or "services.html").strip()
     if re.match(r"^(javascript|data|vbscript):", link, re.I):
@@ -1200,7 +1286,7 @@ def site_styles():
         adapted = re.sub(r"@media\s*(\([^)]*width[^)]*\))", r"@container \1", source)
         adapted = adapted.replace(":root {", ":root, #mmcmsSite {")
         adapted = re.sub(r"(\d+(?:\.\d+)?)vw\b", r"\1cqw", adapted)
-        # High-contrast dark/orange resize cursor + suppress browser default textarea resize grip & default outlines
+        # High-contrast dark/orange resize cursor + hide the browser's textarea resize grip
         resizer_svg = (
             "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E"
             "%3Cpath d='M12 4v16' stroke='%23F7941D' stroke-width='2.5' stroke-linecap='round'/%3E"
@@ -1221,7 +1307,6 @@ def site_styles():
             "}\n"
             f".mmcms-resizer, body.mmcms-dragging {{ cursor: url(\"{resizer_svg}\") 12 12, ew-resize; user-select: none; }}\n"
             ".mmcms textarea { resize: none; }\n"
-            ".mmcms :focus, .mmcms :focus-visible { outline: none; }\n"
             ".mmcms-scroll::-webkit-scrollbar { width: 6px; }\n"
             ".mmcms-fab-btn { pointer-events: auto; }\n"
             + adapted
@@ -1246,7 +1331,10 @@ def serve_page(filename):
         resp.delete_cookie("mm_cms")
         return resp
     html = page.read_text(encoding="utf-8")
-    staff = flag == "1" or request.cookies.get("mm_cms") == "1"
+    # Staff mode: ?cms=1, or the mm_cms cookie while clicking links INSIDE the site.
+    # A link typed or pasted in the address bar (no same-site Referer) always shows the normal visitor site.
+    from_inside = urlparse(request.headers.get("Referer", "")).netloc == request.host
+    staff = flag == "1" or (request.cookies.get("mm_cms") == "1" and from_inside)
     if staff:
         html = html.replace('href="css/styles.css"', 'href="css/styles.css?cms=1"', 1)
         html = html.replace("</head>", '  <link rel="stylesheet" href="cms.css">\n</head>', 1)
@@ -1264,7 +1352,7 @@ def home():
 
 @app.get("/health")
 def health():
-    return jsonify({"ok": True, "mode": "live" if has_ai_key() else "offline"})
+    return jsonify({"ok": True, "mode": "live" if has_ai_key() else "offline", "storage": "supabase" if USE_SUPABASE else "file"})
 
 
 @app.get("/cms")
@@ -1303,7 +1391,11 @@ def api_save():
     clean, err = clean_content(request.get_json(silent=True))
     if err:
         return jsonify({"ok": False, "error": err}), 400
-    write_saved(clean)
+    try:
+        write_saved(clean)
+    except Exception as exc:
+        print(f"  Save failed: {exc}")
+        return jsonify({"ok": False, "error": "Could not reach the database. Nothing was saved, please try again."}), 503
     return jsonify({"ok": True, "content": clean})
 
 
@@ -1312,8 +1404,11 @@ def api_restore():
     """Forget all CMS edits: the site shows the team's original data again."""
     if not password_ok():
         return jsonify({"ok": False, "error": "Wrong staff password."}), 401
-    if DATA_FILE.exists():
-        DATA_FILE.unlink()
+    try:
+        delete_saved()
+    except Exception as exc:
+        print(f"  Restore failed: {exc}")
+        return jsonify({"ok": False, "error": "Could not reach the database. Nothing was changed, please try again."}), 503
     return jsonify({"ok": True})
 
 
@@ -1384,6 +1479,7 @@ if __name__ == "__main__":
     else:
         mode = "OFFLINE (rules only, 0 tokens)"
     print(f"\n  MercyMed Staff CMS  [{mode}]")
+    print("  Storage:   " + ("Supabase table cms_state (permanent)" if USE_SUPABASE else "local cms_data.json"))
     print(f"  Website:   http://127.0.0.1:{port}/")
     print(f"  Staff CMS: http://127.0.0.1:{port}/cms\n")
     app.run(host="0.0.0.0", port=port, debug=False, threaded=True)

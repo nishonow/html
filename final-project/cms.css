@@ -155,7 +155,7 @@ body.mmcms-on {
   cursor: pointer;
 }
 
-.mmcms-editing [data-mmcms-sec="hours"] {
+.mmcms-editing .mmcms-edit-hours {
   padding: 2px 6px;
 }
 
@@ -411,10 +411,6 @@ body.mmcms-on {
   border-color: #B0B0B6;
 }
 
-.mmcms-in:focus {
-  border-color: #F7941D;
-}
-
 .mmcms-in:disabled {
   background: #F5F5F7;
   color: #9A9A9E;
@@ -626,7 +622,7 @@ body.mmcms-on {
   font-weight: 500;
 }
 
-.mmcms-doc > .mmcms-err {
+.mmcms-err-pad {
   padding: 0 12px 10px;
 }
 
